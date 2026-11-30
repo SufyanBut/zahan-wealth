@@ -28,6 +28,7 @@
   <form id="f">
     <label>E-Pin Code *</label>
     <input id="pin" required placeholder="Misal: PIN-XXXXXXXX" style="text-transform:uppercase">
+    <p style="color:#aaa;font-size:13px;margin-top:6px">⏰ Pin sirf 1 month ke liye valid hota hai — pin milte hi jald account bana lein.</p>
     <label>Sponsor ka Username * (jis ne aap ko bulaya)</label>
     <input id="sponsor" required placeholder="Sponsor username">
     <label>Placement</label>
@@ -68,6 +69,8 @@ async function rpc(fn, body){
     body: JSON.stringify(body) });
   return r.json();
 }
+const spParam = new URLSearchParams(location.search).get('sponsor');
+if (spParam) document.getElementById('sponsor').value = spParam;
 document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = document.getElementById('btn'), msg = document.getElementById('msg');

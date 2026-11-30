@@ -43,6 +43,13 @@
   .empty { text-align:center; color:#aaa; background:#181822; border:1px dashed #2c2c3a; border-radius:14px; padding:30px; }
   .rules { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:22px; line-height:2; font-size:16px; }
   .rules b { color:#50dc78; }
+  .reqform { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:24px; margin-top:16px; }
+  .reqform label { display:block; margin:12px 0 5px; font-size:14px; color:#ccc; }
+  .reqform input { width:100%; padding:12px; border-radius:9px; border:1px solid #2c2c3a; background:#0c0c12; color:#f0f0f0; font-size:16px; }
+  .reqform button { width:100%; margin-top:20px; padding:14px; border:none; border-radius:10px; background:#d4af37; color:#0c0c12; font-size:17px; font-weight:800; cursor:pointer; }
+  .reqmsg { margin-top:14px; padding:13px; border-radius:9px; font-size:15px; line-height:1.55; display:none; }
+  .reqmsg.err { background:#3a1620; border:1px solid #a33; display:block; }
+  .reqmsg.ok { background:#12351f; border:1px solid #50dc78; display:block; }
   footer { text-align:center; padding:30px 18px; color:#888; border-top:1px solid #2c2c3a; line-height:1.8; }
   footer b { color:#d4af37; }
   @media(max-width:600px){ .ladder{grid-template-columns:1fr;} .hero h1{font-size:27px;} }
@@ -95,7 +102,7 @@
 <section>
   <h2>🚀 Kaise Shuru Karein</h2>
   <div class="steps">
-    <div class="step"><div class="n">1</div><h3>Pin Khareedein</h3><p>Neeche diye gaye Easypaisa / Bank account par Rs 750 bhejein aur screenshot WhatsApp par bhej dein.</p></div>
+    <div class="step"><div class="n">1</div><h3>Pin Khareedein</h3><p>Neeche diye gaye Easypaisa / Bank account par Rs 750 bhejein aur phir neeche wale form mein payment slip ke saath darkhwast bhejein.</p></div>
     <div class="step"><div class="n">2</div><h3>Pin Mile Ga</h3><p>Payment ki tasdeeq ke baad aap ko ek E-Pin mile ga — yehi aap ki joining ki chaabi hai.</p></div>
     <div class="step"><div class="n">3</div><h3>Signup Karein</h3><p>Pin aur apne sponsor ke username ke saath account banayein — Left / Right / Auto placement chunein.</p></div>
     <div class="step"><div class="n">4</div><h3>Kamai Shuru</h3><p>Apne dashboard se team, pairs aur wallet dekhein — Rs 500 hon to withdraw mang lein.</p></div>
@@ -105,6 +112,26 @@
 <section id="pin">
   <h2>🎫 E-Pin Khareedein — Rs 750</h2>
   <div class="paybox" id="payBox">Payment ki tafseel jald update hogi.</div>
+  <div class="reqform">
+    <h3 style="color:#d4af37;margin-bottom:6px">📨 Pin ki Darkhwast — Payment Slip ke Saath</h3>
+    <p style="color:#aaa;font-size:14px;line-height:1.6">Payment karne ke baad ye form bharein aur slip (screenshot) ki photo lagayein. Tasdeeq ke baad aap ko <b style="color:#f0f0f0">WhatsApp par E-Pin</b> mil jaye ga — phir link aur sponsor username ke saath aap apna account khud banayein ge.<br>⏰ <b style="color:#f0f0f0">Note:</b> E-Pin sirf <b style="color:#f0f0f0">1 month</b> ke liye valid hota hai — pin milte hi jald account bana lein, warna pin expired ho jayega.</p>
+    <form id="reqForm">
+      <label>Pura Naam *</label>
+      <input id="rqName" required placeholder="Aap ka naam">
+      <label>WhatsApp Number * (isi number par pin mile ga)</label>
+      <input id="rqWhatsapp" required placeholder="03xxxxxxxxx">
+      <label>Jis Easypaisa Number se Paisa Bheja * (apna account number)</label>
+      <input id="rqSender" required placeholder="03xxxxxxxxx">
+      <label>Sponsor ka Username (jis ne aap ko link diya)</label>
+      <input id="rqSponsor" placeholder="Sponsor username">
+      <label>Apna Pasandeeda Username (jo rakhna chahein)</label>
+      <input id="rqUsername" placeholder="Misal: ali123">
+      <label>Payment Slip ki Photo * (Easypaisa screenshot)</label>
+      <input id="rqSlip" type="file" accept="image/*" required>
+      <button type="submit" id="rqBtn">Darkhwast Bhejein</button>
+    </form>
+    <div class="reqmsg" id="rqMsg"></div>
+  </div>
 </section>
 
 <section id="products">
@@ -141,8 +168,8 @@ async function rest(path){
     if (S.pay_easypaisa_number) pay += `📱 <b>Easypaisa:</b> ${S.pay_easypaisa_number} — ${S.pay_easypaisa_title || ''}<br>`;
     if (S.pay_bank_number) pay += `🏦 <b>Bank:</b> ${S.pay_bank_name || ''} — ${S.pay_bank_title || ''} — ${S.pay_bank_number}<br>`;
     if (pay) document.getElementById('payBox').innerHTML = pay +
-      'Payment ke baad screenshot WhatsApp par bhejein — aap ko E-Pin mil jaye ga.<br>' +
-      `<a class="wa" target="_blank" href="https://wa.me/${WA}?text=${encodeURIComponent('Assalam o Alaikum, main ne Rs 750 bhej diye hain, mujhe E-Pin chahiye. Ye raha screenshot:')}">📲 WhatsApp par Screenshot Bhejein</a>`;
+      'Payment ke baad neeche wale form mein slip ke saath darkhwast bhejein — tasdeeq ke baad aap ko WhatsApp par E-Pin mil jaye ga.<br>' +
+      `<a class="wa" target="_blank" href="https://wa.me/${WA}?text=${encodeURIComponent('Assalam o Alaikum, main ne Rs 750 bhej diye hain, mujhe E-Pin chahiye. Ye raha screenshot:')}">📲 Ya WhatsApp par Screenshot Bhejein</a>`;
     const prods = await rest('b_products?select=*&order=created_at');
     if (prods.length){
       document.getElementById('prodEmpty').style.display = 'none';
@@ -150,6 +177,47 @@ async function rest(path){
         `<div class="prod">${p.photo_url ? `<img src="${p.photo_url}" alt="">` : ''}<h3>${p.name}</h3><div class="price">Rs ${fmt(p.price)}</div><p style="color:#aaa;font-size:14px">${p.details || ''}</p></div>`).join('');
     }
   } catch(e){ /* offline / not configured yet */ }
+})();
+</script>
+<script>
+// ---- Pin ki darkhwast: slip upload + request save ----
+(function(){
+  const form = document.getElementById('reqForm');
+  if (!form) return;
+  const ref = new URLSearchParams(location.search).get('ref');
+  if (ref) document.getElementById('rqSponsor').value = ref;
+  const msg = document.getElementById('rqMsg');
+  function showMsg(ok, text){ msg.className = 'reqmsg ' + (ok ? 'ok' : 'err'); msg.textContent = text; }
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('rqBtn');
+    const file = document.getElementById('rqSlip').files[0];
+    if (!file){ showMsg(false, '❌ Pehle payment slip ki photo lagayein'); return; }
+    if (file.size > 6 * 1024 * 1024){ showMsg(false, '❌ Photo bohat bari hai — 6 MB se chhoti photo lagayein'); return; }
+    btn.disabled = true; btn.textContent = 'Bhej rahe hain...';
+    try {
+      const ext = ((file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')) || 'jpg';
+      const path = Date.now() + '-' + Math.random().toString(36).slice(2, 9) + '.' + ext;
+      const up = await fetch(SB_URL + '/storage/v1/object/slips/' + path, { method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': file.type || 'image/jpeg' }, body: file });
+      if (!up.ok) throw new Error('upload');
+      const ins = await fetch(SB_URL + '/rest/v1/b_pin_requests', { method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          full_name: document.getElementById('rqName').value.trim(),
+          whatsapp: document.getElementById('rqWhatsapp').value.trim(),
+          sender_account: document.getElementById('rqSender').value.trim(),
+          sponsor_username: document.getElementById('rqSponsor').value.trim() || null,
+          desired_username: document.getElementById('rqUsername').value.trim() || null,
+          slip_path: path }) });
+      if (!ins.ok) throw new Error('insert');
+      showMsg(true, '✅ Darkhwast mil gayi! Payment ki tasdeeq ke baad aap ko isi WhatsApp number par E-Pin mil jaye ga. Phir Join page par ja kar apna account khud banayein.');
+      form.reset();
+    } catch(err){
+      showMsg(false, '❌ Darkhwast nahi gayi — internet check karke dobara koshish karein, ya WhatsApp par slip bhej dein.');
+    }
+    btn.disabled = false; btn.textContent = 'Darkhwast Bhejein';
+  });
 })();
 </script>
 </body>

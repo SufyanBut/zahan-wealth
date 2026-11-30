@@ -63,6 +63,12 @@
       <div class="scroll" style="margin-top:14px"><table id="pinTable"></table></div>
     </div>
 
+    <h2>🧾 Pin Darkhwastein — Slip ke Saath <span id="reqCount" style="font-size:15px;color:#f0f0f0"></span></h2>
+    <div class="panel">
+      <div class="scroll"><table id="reqTable"></table></div>
+      <div class="msg" id="reqMsg"></div>
+    </div>
+
     <h2>🏧 Withdraw Requests</h2>
     <div class="panel"><div class="scroll"><table id="wdTable"></table></div></div>
 
@@ -101,6 +107,8 @@ const SB_URL = 'https://ihvljayrubdrmimqhons.supabase.co';   // TODO
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlodmxqYXlydWJkcm1pbXFob25zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjg0MTUsImV4cCI6MjExMTYwNDQxNX0.qzlRtK8qrX74GKqgEpKJVxa8y3rGP3j5d0xuGF1etG0';                      // TODO
 let TOKEN = sessionStorage.getItem('bp_admin_token') || '';
 const fmt = n => Number(n).toLocaleString('en-IN');
+const waNum = n => { let d = (n || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '92' + d.slice(1); else if (d.startsWith('3')) d = '92' + d; return d; };
+const newPinCode = () => 'PIN-' + Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
 
 async function rest(path, opts = {}){
   const r = await fetch(SB_URL + '/rest/v1/' + path, { ...opts,
@@ -139,7 +147,26 @@ async function loadAll(){
   document.getElementById('sPinsFree').textContent = pins.filter(p => p.status === 'unused').length;
   document.getElementById('sPinsUsed').textContent = pins.filter(p => p.status === 'used').length;
   document.getElementById('pinTable').innerHTML = '<tr><th>Pin</th><th>Status</th><th>Used by</th></tr>' +
-    pins.slice(0, 50).map(p => `<tr><td class="pin">${p.code}</td><td>${p.status === 'unused' ? '🟢 Unused' : '✅ Used'}</td><td>${p.used_by ? (MEMBERS[p.used_by]?.username || '') : '—'}</td></tr>`).join('');
+    pins.slice(0, 50).map(p => {
+      let st;
+      if (p.status === 'used') st = '✅ Used';
+      else if (new Date(p.created_at).getTime() < Date.now() - 30 * 24 * 3600 * 1000) st = '⏰ Expired (1 month ho gaya)';
+      else st = '🟢 Unused — valid till ' + new Date(new Date(p.created_at).getTime() + 30 * 24 * 3600 * 1000).toLocaleDateString('en-GB');
+      return `<tr><td class="pin">${p.code}</td><td>${st}</td><td>${p.used_by ? (MEMBERS[p.used_by]?.username || '') : '—'}</td></tr>`;
+    }).join('');
+  const reqs = await rest('b_pin_requests?select=*&order=created_at.desc&limit=50').catch(() => []);
+  const pend = reqs.filter(q => q.status === 'pending');
+  document.getElementById('reqCount').textContent = pend.length ? `(${pend.length} nayi)` : '';
+  const reqRows = [...pend, ...reqs.filter(q => q.status !== 'pending')];
+  document.getElementById('reqTable').innerHTML = '<tr><th>Tareekh</th><th>Naam</th><th>WhatsApp</th><th>Sender Account</th><th>Sponsor</th><th>Slip</th><th>Status</th><th>Action</th></tr>' +
+    (reqRows.length ? reqRows.map(q => {
+      const dt = new Date(q.created_at).toLocaleDateString('en-GB');
+      const waLink = q.pin_code ? 'https://wa.me/' + waNum(q.whatsapp) + '?text=' + encodeURIComponent(`Assalam o Alaikum ${q.full_name}! Aap ki Rs 750 payment confirm ho gayi ✅\n🎫 Aap ka E-Pin: ${q.pin_code}\n👤 Sponsor username: ${q.sponsor_username || 'zahanwealth'}\n🔗 Account yahan banayein: https://sufyanbut.github.io/zahan-wealth/signup.html?sponsor=${encodeURIComponent(q.sponsor_username || 'zahanwealth')}\nPin aur sponsor username daal kar apna account khud banayein.\n⏰ Note: Ye pin sirf 1 month ke liye valid hai — jald account bana lein, warna pin expired ho jayega.`) : '';
+      return `<tr><td>${dt}</td><td><b>${q.full_name}</b>${q.desired_username ? '<br><small>username: ' + q.desired_username + '</small>' : ''}</td><td>${q.whatsapp}</td><td>${q.sender_account || '—'}</td><td>${q.sponsor_username || '—'}</td>` +
+        `<td><button class="small ghost" onclick="viewSlip('${q.slip_path}')">📷 Slip</button></td><td>${q.status}</td>` +
+        `<td>${q.status === 'pending' ? `<button class="small green" onclick="approveReq('${q.id}')">Approve — Pin Banayein</button> <button class="small red" onclick="rejectReq('${q.id}')">Reject</button>`
+          : (q.status === 'approved' ? `<span class="pin">${q.pin_code || ''}</span><br><a href="${waLink}" target="_blank" style="color:#50dc78;font-weight:700">WhatsApp par Pin Bhejein</a>` : '—')}</td></tr>`;
+    }).join('') : '<tr><td colspan="8">Abhi koi darkhwast nahi</td></tr>');
   const wds = await rest('b_withdrawals?select=*&order=created_at.desc&limit=50');
   document.getElementById('sWdPending').textContent = wds.filter(w => w.status === 'pending').length;
   document.getElementById('sWdPaid').textContent = fmt(wds.filter(w => w.status === 'paid').reduce((s, w) => s + w.amount, 0));
@@ -154,6 +181,29 @@ async function loadAll(){
   settings.forEach(s => { const el = document.getElementById('set_' + s.key); if (el) el.value = s.value; });
 }
 
+window.viewSlip = async (path) => {
+  try {
+    const r = await fetch(SB_URL + '/storage/v1/object/sign/slips/' + path, { method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: 3600 }) });
+    const res = await r.json();
+    if (res.signedURL) window.open(SB_URL + '/storage/v1' + res.signedURL, '_blank');
+    else show('reqMsg', false, '❌ Slip nahi khuli — dobara koshish karein');
+  } catch(e){ show('reqMsg', false, '❌ Slip nahi khuli — dobara koshish karein'); }
+};
+window.approveReq = async (id) => {
+  const rows = await rest('b_pin_requests?select=*&id=eq.' + id);
+  const q = rows[0]; if (!q || q.status !== 'pending') return;
+  const code = newPinCode();
+  await rest('b_pins', { method: 'POST', body: JSON.stringify({ code }) });
+  await rest('b_pin_requests?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'approved', pin_code: code, decided_at: new Date().toISOString() }) });
+  show('reqMsg', true, '✅ Pin ban gaya: ' + code + ' — list mein WhatsApp button se member ko bhej dein.');
+  loadAll();
+};
+window.rejectReq = async (id) => {
+  await rest('b_pin_requests?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'rejected', decided_at: new Date().toISOString() }) });
+  loadAll();
+};
 window.decideWd = async (id, paid) => {
   const wds = await rest('b_withdrawals?select=*&id=eq.' + id);
   const w = wds[0]; if (!w || w.status !== 'pending') return;
@@ -177,8 +227,7 @@ document.getElementById('pinGen').onclick = async () => {
   const n = Math.min(100, Math.max(1, parseInt(document.getElementById('pinCount').value || '5', 10)));
   const rows = [];
   for (let i = 0; i < n; i++){
-    const code = 'PIN-' + Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
-    rows.push({ code });
+    rows.push({ code: newPinCode() });
   }
   try { await rest('b_pins', { method:'POST', body: JSON.stringify(rows) });
     show('pinMsg', true, '✅ ' + n + ' pins ban gaye — neeche list mein dekh lein. Ye pins Rs 750 le kar members ko dein.');
