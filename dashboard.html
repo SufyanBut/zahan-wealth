@@ -92,8 +92,7 @@
   <div class="panel">
     <p style="color:#aaa;line-height:1.6">Jo member khud account na bana sake, us ka account aap yahan se bana dein — sponsor aap khud hon ge aur pin naye member ka lage ga. (⏰ Pin sirf 1 month ke liye valid hota hai.)</p>
     <form class="jform" id="jForm">
-      <label>E-Pin Code *</label>
-      <input id="jPin" required placeholder="PIN-XXXXXXXX" style="text-transform:uppercase">
+      <div id="jPins" style="background:#0c0c12;border:1px solid #2c2c3a;border-radius:9px;padding:12px;margin-bottom:6px">🎟️ Mere available pins: <b style="color:#50dc78">...</b></div>
       <label>Placement</label>
       <select id="jPlacement"><option value="AUTO">Auto (kamzor leg mein)</option><option value="L">Left</option><option value="R">Right</option></select>
       <label>New Member ka Pura Naam *</label>
@@ -171,6 +170,7 @@ async function load(){
   document.getElementById('wHist').innerHTML = (D.withdrawals || []).map(w =>
     `<div class="row"><span>Withdraw — ${new Date(w.at).toLocaleDateString('en-GB')}</span><span>${fmt(w.amount)} • <b>${w.status === 'pending' ? '⏳ Pending' : w.status === 'paid' ? '✅ Paid' : '❌ Rejected'}</b></span></div>`).join('');
   loadTree(U);
+  loadPins();
 }
 
 let nodes = [];
@@ -218,7 +218,6 @@ document.getElementById('jForm').addEventListener('submit', async e => {
   try {
     const res = await rpc('b_sponsor_signup', {
       p_sponsor_username: U, p_sponsor_pass_hash: H,
-      p_pin: document.getElementById('jPin').value,
       p_placement: document.getElementById('jPlacement').value,
       p_full_name: document.getElementById('jName').value,
       p_email: document.getElementById('jEmail').value,
@@ -238,6 +237,18 @@ document.getElementById('jForm').addEventListener('submit', async e => {
   } catch(err){ msg.style.display = 'block'; msg.className = 'msg err'; msg.textContent = '❌ Connection ka masla — dobara koshish karein'; }
   btn.disabled = false; btn.textContent = 'Account Banayein — Join Rs 750';
 });
+async function loadPins(){
+  const el = document.getElementById('jPins'), btn = document.getElementById('jBtn');
+  try {
+    const res = await rpc('b_my_pins', { p_username: U, p_pass_hash: H });
+    if (res.ok){
+      el.innerHTML = '🎟️ Mere available pins: <b style="color:#50dc78">' + res.available + '</b>' + (res.available ? '' : ' — pin lene ke liye admin se rabta karein (Rs 750 per pin)');
+      btn.disabled = !res.available;
+      btn.textContent = res.available ? 'Account Banayein — 1 Pin Lage Ga' : 'Pin nahi hai — pehle admin se lein';
+      btn.style.opacity = res.available ? '1' : '.55';
+    }
+  } catch(e){}
+}
 load();
 </script>
 </body>

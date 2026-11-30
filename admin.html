@@ -59,6 +59,9 @@
         <input id="pinCount" type="number" value="5" min="1" max="100" style="max-width:140px">
         <button id="pinGen">Pins Banayein</button>
       </div>
+      <label>Ye pins kis ke liye hain?</label>
+      <select id="pinOwner"><option value="">Aam pins — code WhatsApp par dene ke liye</option></select>
+      <p style="color:#aaa;font-size:13px;margin-top:6px">Agar kisi member ko chunein, to pins usi member ke dashboard mein chale jayen ge — wo Sponsor Mode se un pins se account banaye ga, code likhne ki zaroorat nahi.</p>
       <div class="msg" id="pinMsg"></div>
       <div class="scroll" style="margin-top:14px"><table id="pinTable"></table></div>
     </div>
@@ -146,14 +149,18 @@ async function loadAll(){
   const pins = await rest('b_pins?select=*&order=created_at.desc&limit=100');
   document.getElementById('sPinsFree').textContent = pins.filter(p => p.status === 'unused').length;
   document.getElementById('sPinsUsed').textContent = pins.filter(p => p.status === 'used').length;
-  document.getElementById('pinTable').innerHTML = '<tr><th>Pin</th><th>Status</th><th>Used by</th></tr>' +
+  document.getElementById('pinTable').innerHTML = '<tr><th>Pin</th><th>Status</th><th>Owner</th><th>Used by</th></tr>' +
     pins.slice(0, 50).map(p => {
       let st;
       if (p.status === 'used') st = '✅ Used';
       else if (new Date(p.created_at).getTime() < Date.now() - 30 * 24 * 3600 * 1000) st = '⏰ Expired (1 month ho gaya)';
       else st = '🟢 Unused — valid till ' + new Date(new Date(p.created_at).getTime() + 30 * 24 * 3600 * 1000).toLocaleDateString('en-GB');
-      return `<tr><td class="pin">${p.code}</td><td>${st}</td><td>${p.used_by ? (MEMBERS[p.used_by]?.username || '') : '—'}</td></tr>`;
+      return `<tr><td class="pin">${p.code}</td><td>${st}</td><td>${p.owner_id ? (MEMBERS[p.owner_id]?.username || '') : '—'}</td><td>${p.used_by ? (MEMBERS[p.used_by]?.username || '') : '—'}</td></tr>`;
     }).join('');
+  const po = document.getElementById('pinOwner'); const poCur = po.value;
+  po.innerHTML = '<option value="">Aam pins — code WhatsApp par dene ke liye</option>' +
+    members.filter(m => m.status === 'active').map(m => `<option value="${m.id}">${m.username} (${m.full_name})</option>`).join('');
+  po.value = poCur;
   const reqs = await rest('b_pin_requests?select=*&order=created_at.desc&limit=50').catch(() => []);
   const pend = reqs.filter(q => q.status === 'pending');
   document.getElementById('reqCount').textContent = pend.length ? `(${pend.length} nayi)` : '';
@@ -225,12 +232,15 @@ window.delProduct = async id => { await rest('b_products?id=eq.' + id, { method:
 
 document.getElementById('pinGen').onclick = async () => {
   const n = Math.min(100, Math.max(1, parseInt(document.getElementById('pinCount').value || '5', 10)));
+  const ownerSel = document.getElementById('pinOwner');
+  const ownerId = ownerSel.value;
+  const ownerName = ownerId ? ownerSel.options[ownerSel.selectedIndex].text : '';
   const rows = [];
   for (let i = 0; i < n; i++){
-    rows.push({ code: newPinCode() });
+    rows.push(ownerId ? { code: newPinCode(), owner_id: ownerId } : { code: newPinCode() });
   }
   try { await rest('b_pins', { method:'POST', body: JSON.stringify(rows) });
-    show('pinMsg', true, '✅ ' + n + ' pins ban gaye — neeche list mein dekh lein. Ye pins Rs 750 le kar members ko dein.');
+    show('pinMsg', true, ownerId ? '✅ ' + n + ' pins ' + ownerName + ' ke dashboard mein bhej diye gaye hain.' : '✅ ' + n + ' pins ban gaye — neeche list mein dekh lein. Ye pins Rs 750 le kar members ko dein.');
     loadAll();
   } catch(e){ show('pinMsg', false, '❌ Pins nahi banay — dobara koshish karein'); }
 };
