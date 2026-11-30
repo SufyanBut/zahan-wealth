@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mera Dashboard</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
+  body { background:#0c0c12; color:#f0f0f0; }
+  header { background:#12121c; border-bottom:2px solid #d4af37; padding:13px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .brand { color:#d4af37; font-weight:800; font-size:19px; }
+  header button, header a { background:#d4af37; color:#0c0c12; border:none; padding:8px 15px; border-radius:8px; font-weight:700; cursor:pointer; text-decoration:none; font-size:14px; }
+  header .ghost { background:transparent; border:1px solid #d4af37; color:#d4af37; }
+  main { max-width:1000px; margin:0 auto; padding:20px 16px 40px; }
+  h2 { color:#d4af37; font-size:21px; margin:26px 0 13px; }
+  .wallet { background:linear-gradient(135deg,#1d1d2e,#181822); border:1px solid #d4af37; border-radius:16px; padding:24px; text-align:center; }
+  .wallet .amt { font-size:42px; font-weight:800; color:#50dc78; }
+  .wallet p { color:#aaa; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .card { background:#181822; border:1px solid #2c2c3a; border-radius:13px; padding:17px; text-align:center; }
+  .card .v { font-size:24px; font-weight:800; color:#d4af37; }
+  .card p { color:#aaa; font-size:13px; margin-top:4px; }
+  .panel { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:20px; }
+  .row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #2c2c3a; font-size:15px; }
+  .row:last-child { border-bottom:none; }
+  .pos { color:#50dc78; font-weight:700; } .neg { color:#ff8080; font-weight:700; }
+  .treeWrap { text-align:center; overflow-x:auto; padding:10px 0; }
+  .tnode { display:inline-block; background:#0c0c12; border:2px solid #d4af37; border-radius:11px; padding:8px 13px; margin:4px; cursor:pointer; min-width:96px; }
+  .tnode b { color:#d4af37; display:block; font-size:15px; }
+  .tnode span { color:#aaa; font-size:12px; }
+  .tnode.me { background:#d4af37; } .tnode.me b { color:#0c0c12; } .tnode.me span { color:#333; }
+  .tkids { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
+  .tempty { display:inline-block; border:2px dashed #3a3a4a; color:#666; border-radius:11px; padding:8px 13px; margin:4px; min-width:96px; font-size:13px; }
+  input, select { padding:12px; border-radius:9px; border:1px solid #2c2c3a; background:#0c0c12; color:#f0f0f0; font-size:16px; width:100%; }
+  .wform { display:grid; grid-template-columns:1fr 1fr auto; gap:10px; }
+  @media(max-width:640px){ .wform{grid-template-columns:1fr;} }
+  .wbtn { background:#50dc78; color:#0c0c12; border:none; padding:12px 22px; border-radius:9px; font-weight:800; cursor:pointer; font-size:15px; }
+  .msg { margin-top:12px; padding:12px; border-radius:9px; font-size:15px; display:none; }
+  .err { background:#3a1620; border:1px solid #a33; } .ok { background:#12351f; border:1px solid #50dc78; }
+  .invite { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:18px; line-height:1.7; }
+  .invite code { background:#0c0c12; padding:3px 9px; border-radius:6px; color:#d4af37; font-size:16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">📊 Mera Dashboard — <span id="who"></span></div>
+  <div>
+    <a href="signup.html">➕ Naya Member Join Karwayein</a>
+    <button class="ghost" id="logout">Logout</button>
+  </div>
+</header>
+<main>
+  <div class="wallet">
+    <p>💰 Mera Wallet Balance</p>
+    <div class="amt" id="wallet">Rs ...</div>
+    <p id="walletSub">Kul nikala gaya: Rs 0</p>
+  </div>
+
+  <h2>📈 Meri Kamai</h2>
+  <div class="cards">
+    <div class="card"><div class="v" id="cDirect">–</div><p>Direct Income (kul)</p></div>
+    <div class="card"><div class="v" id="cPair">–</div><p>Pair Income (kul)</p></div>
+    <div class="card"><div class="v" id="cReward">–</div><p>Rewards (kul)</p></div>
+    <div class="card"><div class="v" id="cPairs">–</div><p>Kul Pairs</p></div>
+    <div class="card"><div class="v" id="cToday">–</div><p>Aaj ke Pairs (cap 10)</p></div>
+    <div class="card"><div class="v" id="cPending">–</div><p>Pending Pairs (carry forward)</p></div>
+  </div>
+
+  <h2>👥 Meri Team</h2>
+  <div class="cards">
+    <div class="card"><div class="v" id="cTeam">–</div><p>Kul Team</p></div>
+    <div class="card"><div class="v" id="cLeft">–</div><p>Left Team</p></div>
+    <div class="card"><div class="v" id="cRight">–</div><p>Right Team</p></div>
+    <div class="card"><div class="v" id="cDirects">–</div><p>Mere Direct Members</p></div>
+  </div>
+
+  <h2>🌳 Mera Tree</h2>
+  <div class="panel">
+    <div class="treeWrap" id="tree">Loading...</div>
+    <div style="text-align:center;margin-top:8px"><button class="wbtn" id="treeReset" style="background:#d4af37">Meri Tree par Wapas</button></div>
+  </div>
+
+  <h2>🤝 Naye Member ko Bulayein</h2>
+  <div class="invite">
+    Apna username sponsor ke tor par dein: <code id="myUser"></code><br>
+    Naya member signup ke waqt aap ka username likhe ga — us ki joining par aap ko <b style="color:#50dc78">Rs 200 direct</b> mile ga.
+  </div>
+
+  <h2>🏧 Withdraw Karein</h2>
+  <div class="panel">
+    <p style="color:#aaa;margin-bottom:12px">Kam az kam Rs 500. Paisa aap ke diye gaye account par bheja jaye ga — Easypaisa: <b id="myEp" style="color:#f0f0f0"></b></p>
+    <div class="wform">
+      <input type="number" id="wAmt" placeholder="Raqam (Rs)" min="500">
+      <select id="wMethod"><option value="easypaisa">Easypaisa</option><option value="bank">Bank Account</option></select>
+      <button class="wbtn" id="wBtn">Withdraw Request Bhejein</button>
+    </div>
+    <div class="msg" id="wMsg"></div>
+    <div id="wHist" style="margin-top:14px"></div>
+  </div>
+
+  <h2>📜 Meri History (Ledger)</h2>
+  <div class="panel" id="ledger">Loading...</div>
+</main>
+
+<script>
+const SB_URL = 'https://ihvljayrubdrmimqhons.supabase.co';   // TODO
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlodmxqYXlydWJkcm1pbXFob25zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjg0MTUsImV4cCI6MjExMTYwNDQxNX0.qzlRtK8qrX74GKqgEpKJVxa8y3rGP3j5d0xuGF1etG0';                      // TODO
+const U = localStorage.getItem('bp_user'), H = localStorage.getItem('bp_hash');
+if (!U || !H) location.href = 'login.html';
+const fmt = n => 'Rs ' + Number(n).toLocaleString('en-IN');
+async function rpc(fn, body){
+  const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method:'POST',
+    headers:{ apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY, 'Content-Type':'application/json' },
+    body: JSON.stringify(body) });
+  return r.json();
+}
+document.getElementById('who').textContent = U;
+document.getElementById('myUser').textContent = U;
+document.getElementById('logout').onclick = () => { localStorage.removeItem('bp_user'); localStorage.removeItem('bp_hash'); location.href = 'login.html'; };
+
+let D = null;
+async function load(){
+  D = await rpc('b_dashboard', { p_username: U, p_pass_hash: H });
+  if (!D.ok){ localStorage.removeItem('bp_user'); localStorage.removeItem('bp_hash'); location.href = 'login.html'; return; }
+  document.getElementById('wallet').textContent = fmt(D.wallet);
+  document.getElementById('walletSub').textContent = 'Kul nikala gaya: ' + fmt(D.total_withdrawn) + '  •  Sponsor: ' + (D.sponsor || '—');
+  document.getElementById('cDirect').textContent = fmt(D.total_direct);
+  document.getElementById('cPair').textContent = fmt(D.total_pair);
+  document.getElementById('cReward').textContent = fmt(D.total_reward);
+  document.getElementById('cPairs').textContent = D.pairs;
+  document.getElementById('cToday').textContent = D.pairs_today + ' / 10';
+  document.getElementById('cPending').textContent = D.pairs_pending;
+  document.getElementById('cTeam').textContent = D.team;
+  document.getElementById('cLeft').textContent = D.left_team;
+  document.getElementById('cRight').textContent = D.right_team;
+  document.getElementById('cDirects').textContent = D.directs;
+  document.getElementById('myEp').textContent = D.easypaisa || '—';
+  const tname = { direct:'Direct Income', pair:'Pair Income', reward:'Reward', withdraw:'Withdraw', adjust:'Adjustment' };
+  document.getElementById('ledger').innerHTML = (D.ledger || []).length
+    ? D.ledger.map(l => `<div class="row"><span>${tname[l.type] || l.type} <span style="color:#888">— ${l.note || ''}</span><br><small style="color:#777">${new Date(l.at).toLocaleString('en-GB')}</small></span><span class="${l.amount >= 0 ? 'pos' : 'neg'}">${l.amount >= 0 ? '+' : ''}${fmt(l.amount)}</span></div>`).join('')
+    : '<p style="color:#aaa">Abhi koi kamai nahi hui — pehla member join karwayein!</p>';
+  document.getElementById('wHist').innerHTML = (D.withdrawals || []).map(w =>
+    `<div class="row"><span>Withdraw — ${new Date(w.at).toLocaleDateString('en-GB')}</span><span>${fmt(w.amount)} • <b>${w.status === 'pending' ? '⏳ Pending' : w.status === 'paid' ? '✅ Paid' : '❌ Rejected'}</b></span></div>`).join('');
+  loadTree(U);
+}
+
+let nodes = [];
+async function loadTree(root){
+  const res = await rpc('b_tree', { p_username: U, p_pass_hash: H, p_root_username: root });
+  const el = document.getElementById('tree');
+  if (!res.ok){ el.textContent = 'Tree load nahi ho saka'; return; }
+  nodes = res.nodes || [];
+  const byId = {}; nodes.forEach(n => byId[n.id] = n);
+  const rootNode = nodes.find(n => n.depth === 0);
+  if (!rootNode){ el.textContent = 'Tree khaali hai'; return; }
+  function kid(id, pos){ return nodes.find(n => n.parent === id && n.pos === pos); }
+  function render(n, depth){
+    if (!n) return '<div class="tempty">Khaali<br>slot</div>';
+    const me = n.username === U ? ' me' : '';
+    let h = `<div style="display:inline-block;vertical-align:top"><div class="tnode${me}" onclick="loadTree('${n.username}')"><b>${n.username}</b><span>${n.name || ''} • ${n.pairs} pairs</span></div>`;
+    if (depth < 3){
+      const l = kid(n.id, 'L'), r = kid(n.id, 'R');
+      if (l || r || depth < 2) h += `<div class="tkids">${render(l, depth + 1)}${render(r, depth + 1)}</div>`;
+    }
+    return h + '</div>';
+  }
+  el.innerHTML = render(rootNode, 0);
+}
+document.getElementById('treeReset').onclick = () => loadTree(U);
+
+document.getElementById('wBtn').onclick = async () => {
+  const amt = parseInt(document.getElementById('wAmt').value || '0', 10);
+  const method = document.getElementById('wMethod').value;
+  const msg = document.getElementById('wMsg');
+  msg.style.display = 'block';
+  const res = await rpc('b_request_withdraw', { p_username: U, p_pass_hash: H, p_amount: amt, p_method: method });
+  if (res.ok){ msg.className = 'msg ok'; msg.textContent = '✅ Withdraw request bhej di gayi hai — owner approve karke paisa bhej de ga.'; load(); }
+  else { msg.className = 'msg err'; msg.textContent = '❌ ' + (res.error || 'Request nahi gayi'); }
+};
+load();
+</script>
+</body>
+</html>

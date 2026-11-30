@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Binary Plan</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
+  body { background:#0c0c12; color:#f0f0f0; padding:16px; }
+  .wrap { max-width:980px; margin:0 auto; }
+  h1 { color:#d4af37; font-size:23px; margin:10px 0 16px; }
+  h2 { color:#d4af37; font-size:19px; margin:26px 0 12px; }
+  .panel { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:20px; margin-bottom:16px; }
+  label { display:block; margin:11px 0 5px; font-size:14px; color:#ccc; }
+  input, select { width:100%; padding:11px; border-radius:9px; border:1px solid #2c2c3a; background:#0c0c12; color:#f0f0f0; font-size:15px; }
+  button { background:#d4af37; color:#0c0c12; border:none; padding:11px 20px; border-radius:9px; font-weight:800; cursor:pointer; font-size:15px; }
+  button.small { padding:6px 13px; font-size:13px; }
+  button.green { background:#50dc78; } button.red { background:#ff7070; } button.ghost { background:transparent; border:1px solid #d4af37; color:#d4af37; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .card { background:#181822; border:1px solid #2c2c3a; border-radius:13px; padding:16px; text-align:center; }
+  .card .v { font-size:23px; font-weight:800; color:#d4af37; }
+  .card p { color:#aaa; font-size:13px; margin-top:3px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:9px 7px; border-bottom:1px solid #2c2c3a; text-align:left; vertical-align:top; }
+  th { color:#d4af37; }
+  .msg { margin-top:12px; padding:12px; border-radius:9px; display:none; font-size:15px; }
+  .err { background:#3a1620; border:1px solid #a33; } .ok { background:#12351f; border:1px solid #50dc78; }
+  .scroll { overflow-x:auto; }
+  .pin { font-family:monospace; color:#50dc78; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>👑 Admin Panel — Binary Plan</h1>
+
+  <div class="panel" id="loginBox">
+    <label>Owner Email</label>
+    <input id="email" type="email" placeholder="Owner email">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password">
+    <button id="loginBtn" style="margin-top:16px;width:100%">Login</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="adminArea" style="display:none">
+    <div class="cards">
+      <div class="card"><div class="v" id="sMembers">–</div><p>Kul Members</p></div>
+      <div class="card"><div class="v" id="sJoining">–</div><p>Kul Joining Fees (Rs)</p></div>
+      <div class="card"><div class="v" id="sPinsFree">–</div><p>Pins — Unused</p></div>
+      <div class="card"><div class="v" id="sPinsUsed">–</div><p>Pins — Used</p></div>
+      <div class="card"><div class="v" id="sWdPending">–</div><p>Withdraw Pending</p></div>
+      <div class="card"><div class="v" id="sWdPaid">–</div><p>Withdraw Paid (Rs)</p></div>
+    </div>
+
+    <h2>🎫 E-Pins Banayein</h2>
+    <div class="panel">
+      <label>Kitne pins banayein?</label>
+      <div style="display:flex;gap:10px">
+        <input id="pinCount" type="number" value="5" min="1" max="100" style="max-width:140px">
+        <button id="pinGen">Pins Banayein</button>
+      </div>
+      <div class="msg" id="pinMsg"></div>
+      <div class="scroll" style="margin-top:14px"><table id="pinTable"></table></div>
+    </div>
+
+    <h2>🏧 Withdraw Requests</h2>
+    <div class="panel"><div class="scroll"><table id="wdTable"></table></div></div>
+
+    <h2>👥 Members</h2>
+    <div class="panel"><div class="scroll"><table id="memTable"></table></div></div>
+
+    <h2>🛍️ Products (baad mein add karein)</h2>
+    <div class="panel">
+      <label>Product ka Naam</label><input id="prName">
+      <label>Price (Rs)</label><input id="prPrice" type="number">
+      <label>Tafseel</label><input id="prDetails">
+      <label>Photo URL</label><input id="prPhoto" placeholder="https://...">
+      <button id="prAdd" style="margin-top:14px">Product Add Karein</button>
+      <div class="msg" id="prMsg"></div>
+      <div class="scroll" style="margin-top:12px"><table id="prTable"></table></div>
+    </div>
+
+    <h2>⚙️ Settings — Payment Accounts (website par dikhte hain)</h2>
+    <div class="panel">
+      <label>Website ka Naam</label><input id="set_site_name">
+      <label>Easypaisa Number</label><input id="set_pay_easypaisa_number">
+      <label>Easypaisa Account Title (naam)</label><input id="set_pay_easypaisa_title">
+      <label>Bank ka Naam</label><input id="set_pay_bank_name">
+      <label>Bank Account Title</label><input id="set_pay_bank_title">
+      <label>Bank Account Number / IBAN</label><input id="set_pay_bank_number">
+      <button id="setSave" style="margin-top:14px">Settings Save Karein</button>
+      <div class="msg" id="setMsg"></div>
+    </div>
+
+    <button class="ghost" id="logoutBtn">Logout</button>
+  </div>
+</div>
+
+<script>
+const SB_URL = 'https://ihvljayrubdrmimqhons.supabase.co';   // TODO
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlodmxqYXlydWJkcm1pbXFob25zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjg0MTUsImV4cCI6MjExMTYwNDQxNX0.qzlRtK8qrX74GKqgEpKJVxa8y3rGP3j5d0xuGF1etG0';                      // TODO
+let TOKEN = sessionStorage.getItem('bp_admin_token') || '';
+const fmt = n => Number(n).toLocaleString('en-IN');
+
+async function rest(path, opts = {}){
+  const r = await fetch(SB_URL + '/rest/v1/' + path, { ...opts,
+    headers:{ apikey:SB_KEY, Authorization:'Bearer ' + TOKEN, 'Content-Type':'application/json', ...(opts.headers || {}) } });
+  if (!r.ok) throw new Error(await r.text());
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+function show(id, ok, text){ const m = document.getElementById(id); m.style.display='block'; m.className='msg ' + (ok?'ok':'err'); m.textContent = text; }
+
+document.getElementById('loginBtn').onclick = async () => {
+  try {
+    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=password', { method:'POST',
+      headers:{ apikey:SB_KEY, 'Content-Type':'application/json' },
+      body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value }) });
+    const res = await r.json();
+    if (!res.access_token) throw new Error('ghalat');
+    TOKEN = res.access_token; sessionStorage.setItem('bp_admin_token', TOKEN);
+    enter();
+  } catch(e){ show('loginMsg', false, '❌ Login nahi ho saka — email/password check karein'); }
+};
+document.getElementById('logoutBtn').onclick = () => { sessionStorage.removeItem('bp_admin_token'); location.reload(); };
+
+async function enter(){
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('adminArea').style.display = 'block';
+  loadAll();
+}
+
+let MEMBERS = {};
+async function loadAll(){
+  const members = await rest('b_members?select=*&order=seq');
+  MEMBERS = {}; members.forEach(m => MEMBERS[m.id] = m);
+  document.getElementById('sMembers').textContent = members.filter(m => !m.is_root).length;
+  document.getElementById('sJoining').textContent = fmt(members.filter(m => !m.is_root).length * 750);
+  const pins = await rest('b_pins?select=*&order=created_at.desc&limit=100');
+  document.getElementById('sPinsFree').textContent = pins.filter(p => p.status === 'unused').length;
+  document.getElementById('sPinsUsed').textContent = pins.filter(p => p.status === 'used').length;
+  document.getElementById('pinTable').innerHTML = '<tr><th>Pin</th><th>Status</th><th>Used by</th></tr>' +
+    pins.slice(0, 50).map(p => `<tr><td class="pin">${p.code}</td><td>${p.status === 'unused' ? '🟢 Unused' : '✅ Used'}</td><td>${p.used_by ? (MEMBERS[p.used_by]?.username || '') : '—'}</td></tr>`).join('');
+  const wds = await rest('b_withdrawals?select=*&order=created_at.desc&limit=50');
+  document.getElementById('sWdPending').textContent = wds.filter(w => w.status === 'pending').length;
+  document.getElementById('sWdPaid').textContent = fmt(wds.filter(w => w.status === 'paid').reduce((s, w) => s + w.amount, 0));
+  document.getElementById('wdTable').innerHTML = '<tr><th>Member</th><th>Raqam</th><th>Method / Account</th><th>Status</th><th>Action</th></tr>' +
+    (wds.length ? wds.map(w => `<tr><td>${MEMBERS[w.member_id]?.username || ''}<br><small>${MEMBERS[w.member_id]?.full_name || ''}</small></td><td>Rs ${fmt(w.amount)}</td><td>${w.method}<br><small>${w.account || ''}</small></td><td>${w.status}</td><td>${w.status === 'pending' ? `<button class="small green" onclick="decideWd('${w.id}',true)">Paid ✓</button> <button class="small red" onclick="decideWd('${w.id}',false)">Reject</button>` : '—'}</td></tr>`).join('') : '<tr><td colspan="5">Koi request nahi</td></tr>');
+  document.getElementById('memTable').innerHTML = '<tr><th>Username</th><th>Naam</th><th>Sponsor</th><th>Wallet</th><th>Pairs</th><th>Status</th><th>Action</th></tr>' +
+    members.map(m => `<tr><td><b>${m.username}</b></td><td>${m.full_name}</td><td>${m.sponsor_id ? (MEMBERS[m.sponsor_id]?.username || '') : (m.is_root ? '👑 Owner' : '')}</td><td>Rs ${fmt(m.wallet_balance)}</td><td>${m.pairs_credited}</td><td>${m.status}</td><td>${m.is_root ? '—' : `<button class="small ${m.status === 'active' ? 'red' : 'green'}" onclick="toggleBlock('${m.id}','${m.status}')">${m.status === 'active' ? 'Block' : 'Unblock'}</button>`}</td></tr>`).join('');
+  const prods = await rest('b_products?select=*&order=created_at');
+  document.getElementById('prTable').innerHTML = '<tr><th>Naam</th><th>Price</th><th></th></tr>' +
+    (prods.length ? prods.map(p => `<tr><td>${p.name}</td><td>Rs ${fmt(p.price)}</td><td><button class="small red" onclick="delProduct('${p.id}')">Delete</button></td></tr>`).join('') : '<tr><td colspan="3">Abhi koi product nahi</td></tr>');
+  const settings = await rest('b_settings?select=key,value');
+  settings.forEach(s => { const el = document.getElementById('set_' + s.key); if (el) el.value = s.value; });
+}
+
+window.decideWd = async (id, paid) => {
+  const wds = await rest('b_withdrawals?select=*&id=eq.' + id);
+  const w = wds[0]; if (!w || w.status !== 'pending') return;
+  await rest('b_withdrawals?id=eq.' + id, { method:'PATCH', body: JSON.stringify({ status: paid ? 'paid' : 'rejected', decided_at: new Date().toISOString() }) });
+  const m = MEMBERS[w.member_id];
+  if (paid){
+    await rest('b_members?id=eq.' + w.member_id, { method:'PATCH', body: JSON.stringify({ total_withdrawn: (m.total_withdrawn || 0) + w.amount }) });
+  } else {
+    await rest('b_members?id=eq.' + w.member_id, { method:'PATCH', body: JSON.stringify({ wallet_balance: (m.wallet_balance || 0) + w.amount }) });
+    await rest('b_ledger', { method:'POST', body: JSON.stringify({ member_id: w.member_id, type:'adjust', amount: w.amount, note:'Withdraw rejected — refund' }) });
+  }
+  loadAll();
+};
+window.toggleBlock = async (id, status) => {
+  await rest('b_members?id=eq.' + id, { method:'PATCH', body: JSON.stringify({ status: status === 'active' ? 'blocked' : 'active' }) });
+  loadAll();
+};
+window.delProduct = async id => { await rest('b_products?id=eq.' + id, { method:'DELETE' }); loadAll(); };
+
+document.getElementById('pinGen').onclick = async () => {
+  const n = Math.min(100, Math.max(1, parseInt(document.getElementById('pinCount').value || '5', 10)));
+  const rows = [];
+  for (let i = 0; i < n; i++){
+    const code = 'PIN-' + Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+    rows.push({ code });
+  }
+  try { await rest('b_pins', { method:'POST', body: JSON.stringify(rows) });
+    show('pinMsg', true, '✅ ' + n + ' pins ban gaye — neeche list mein dekh lein. Ye pins Rs 750 le kar members ko dein.');
+    loadAll();
+  } catch(e){ show('pinMsg', false, '❌ Pins nahi banay — dobara koshish karein'); }
+};
+document.getElementById('prAdd').onclick = async () => {
+  const name = document.getElementById('prName').value.trim();
+  if (!name){ show('prMsg', false, '❌ Product ka naam likhein'); return; }
+  await rest('b_products', { method:'POST', body: JSON.stringify({ name,
+    price: parseInt(document.getElementById('prPrice').value || '0', 10),
+    details: document.getElementById('prDetails').value, photo_url: document.getElementById('prPhoto').value || null }) });
+  show('prMsg', true, '✅ Product add ho gaya — home page par nazar aye ga');
+  loadAll();
+};
+document.getElementById('setSave').onclick = async () => {
+  const keys = ['site_name','pay_easypaisa_number','pay_easypaisa_title','pay_bank_name','pay_bank_title','pay_bank_number'];
+  for (const k of keys){
+    await rest('b_settings?key=eq.' + k, { method:'PATCH', body: JSON.stringify({ value: document.getElementById('set_' + k).value }) });
+  }
+  show('setMsg', true, '✅ Settings save ho gayein — website par update nazar aye ga');
+};
+
+if (TOKEN) enter();
+</script>
+</body>
+</html>

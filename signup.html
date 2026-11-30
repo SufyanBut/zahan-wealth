@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join Karein — Signup</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
+  body { background:#0c0c12; color:#f0f0f0; padding:18px; }
+  .box { max-width:520px; margin:24px auto; background:#181822; border:1px solid #2c2c3a; border-radius:16px; padding:28px; }
+  h1 { color:#d4af37; font-size:24px; text-align:center; margin-bottom:6px; }
+  .sub { color:#aaa; text-align:center; font-size:14px; margin-bottom:20px; line-height:1.5; }
+  label { display:block; margin:13px 0 5px; font-size:14px; color:#ccc; }
+  input, select { width:100%; padding:12px; border-radius:9px; border:1px solid #2c2c3a; background:#0c0c12; color:#f0f0f0; font-size:16px; }
+  button { width:100%; margin-top:22px; padding:14px; border:none; border-radius:10px; background:#d4af37; color:#0c0c12; font-size:17px; font-weight:800; cursor:pointer; }
+  .msg { margin-top:16px; padding:13px; border-radius:9px; font-size:15px; line-height:1.55; display:none; }
+  .err { background:#3a1620; border:1px solid #a33; }
+  .ok { background:#12351f; border:1px solid #50dc78; }
+  .msg a { color:#d4af37; font-weight:700; }
+  .back { text-align:center; margin-top:16px; }
+  .back a { color:#aaa; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🎫 Account Banayein</h1>
+  <p class="sub">E-Pin aur sponsor ke username ke saath join karein.<br>Joining: <b style="color:#d4af37">Rs 750</b> — pin nahi hai? <a href="index.html#pin" style="color:#d4af37">Pehlay pin khareedein</a></p>
+  <form id="f">
+    <label>E-Pin Code *</label>
+    <input id="pin" required placeholder="Misal: PIN-XXXXXXXX" style="text-transform:uppercase">
+    <label>Sponsor ka Username * (jis ne aap ko bulaya)</label>
+    <input id="sponsor" required placeholder="Sponsor username">
+    <label>Placement</label>
+    <select id="placement">
+      <option value="AUTO">Auto (system kamzor leg mein lagaye ga)</option>
+      <option value="L">Left</option>
+      <option value="R">Right</option>
+    </select>
+    <label>Pura Naam *</label>
+    <input id="name" required placeholder="Aap ka naam">
+    <label>Email</label>
+    <input id="email" type="email" placeholder="email@example.com">
+    <label>Apna Username Chunein * (login ke liye)</label>
+    <input id="username" required placeholder="Misal: ali123">
+    <label>Password *</label>
+    <input id="password" type="password" required minlength="6" placeholder="Kam az kam 6 harf">
+    <label>WhatsApp Number *</label>
+    <input id="whatsapp" required placeholder="03xxxxxxxxx">
+    <label>Easypaisa Number * (withdraw isi par aye ga)</label>
+    <input id="easypaisa" required placeholder="03xxxxxxxxx">
+    <label>Bank Account Number (agar hai to — withdraw ke liye)</label>
+    <input id="bank" placeholder="Bank account / IBAN">
+    <button type="submit" id="btn">Account Banayein — Join Rs 750</button>
+  </form>
+  <div class="msg" id="msg"></div>
+  <div class="back"><a href="index.html">← Home</a> &nbsp;|&nbsp; <a href="login.html">Pehle se account hai? Login</a></div>
+</div>
+<script>
+const SB_URL = 'https://ihvljayrubdrmimqhons.supabase.co';   // TODO
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlodmxqYXlydWJkcm1pbXFob25zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjg0MTUsImV4cCI6MjExMTYwNDQxNX0.qzlRtK8qrX74GKqgEpKJVxa8y3rGP3j5d0xuGF1etG0';                      // TODO
+async function sha256(t){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+}
+async function rpc(fn, body){
+  const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method:'POST',
+    headers:{ apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY, 'Content-Type':'application/json' },
+    body: JSON.stringify(body) });
+  return r.json();
+}
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('btn'), msg = document.getElementById('msg');
+  btn.disabled = true; btn.textContent = 'Account ban raha hai...';
+  msg.style.display = 'none';
+  try {
+    const res = await rpc('b_signup', {
+      p_pin: document.getElementById('pin').value,
+      p_sponsor_username: document.getElementById('sponsor').value,
+      p_placement: document.getElementById('placement').value,
+      p_full_name: document.getElementById('name').value,
+      p_email: document.getElementById('email').value,
+      p_username: document.getElementById('username').value,
+      p_pass_hash: await sha256(document.getElementById('password').value),
+      p_whatsapp: document.getElementById('whatsapp').value,
+      p_easypaisa: document.getElementById('easypaisa').value,
+      p_bank: document.getElementById('bank').value
+    });
+    msg.style.display = 'block';
+    if (res.ok){
+      msg.className = 'msg ok';
+      msg.innerHTML = `✅ <b>Mubarak ho! Account ban gaya.</b><br>Username: <b>${res.username}</b><br>` +
+        `Aap <b>${res.placed_under}</b> ke neeche <b>${res.position === 'L' ? 'Left' : 'Right'}</b> leg mein lagay hain.<br>` +
+        `Ab <a href="login.html">Login karke apna dashboard dekhein</a>`;
+      document.getElementById('f').reset();
+    } else {
+      msg.className = 'msg err'; msg.textContent = '❌ ' + (res.error || 'Kuch ghalat ho gaya');
+    }
+  } catch(err){ msg.style.display='block'; msg.className='msg err'; msg.textContent = '❌ Connection ka masla — dobara koshish karein'; }
+  btn.disabled = false; btn.textContent = 'Account Banayein — Join Rs 750';
+});
+</script>
+</body>
+</html>
