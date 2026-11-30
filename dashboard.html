@@ -39,6 +39,8 @@
   .err { background:#3a1620; border:1px solid #a33; } .ok { background:#12351f; border:1px solid #50dc78; }
   .invite { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:18px; line-height:1.7; }
   .invite code { background:#0c0c12; padding:3px 9px; border-radius:6px; color:#d4af37; font-size:16px; }
+  .jform label { display:block; margin:11px 0 5px; font-size:14px; color:#ccc; }
+  .jbtn { background:#d4af37; color:#0c0c12; border:none; width:100%; margin-top:18px; padding:13px; border-radius:9px; font-weight:800; cursor:pointer; font-size:16px; }
 </style>
 </head>
 <body>
@@ -84,6 +86,33 @@
   <div class="invite">
     Apna username sponsor ke tor par dein: <code id="myUser"></code><br>
     Naya member signup ke waqt aap ka username likhe ga — us ki joining par aap ko <b style="color:#50dc78">Rs 200 direct</b> mile ga.
+  </div>
+
+  <h2>➕ New Member Join Karayein — Pin Se (Sponsor Mode)</h2>
+  <div class="panel">
+    <p style="color:#aaa;line-height:1.6">Jo member khud account na bana sake, us ka account aap yahan se bana dein — sponsor aap khud hon ge aur pin naye member ka lage ga. (⏰ Pin sirf 1 month ke liye valid hota hai.)</p>
+    <form class="jform" id="jForm">
+      <label>E-Pin Code *</label>
+      <input id="jPin" required placeholder="PIN-XXXXXXXX" style="text-transform:uppercase">
+      <label>Placement</label>
+      <select id="jPlacement"><option value="AUTO">Auto (kamzor leg mein)</option><option value="L">Left</option><option value="R">Right</option></select>
+      <label>New Member ka Pura Naam *</label>
+      <input id="jName" required placeholder="Naam">
+      <label>Email</label>
+      <input id="jEmail" type="email" placeholder="email@example.com">
+      <label>New Member ka Username * (login ke liye)</label>
+      <input id="jUsername" required placeholder="Misal: ali123">
+      <label>New Member ka Password *</label>
+      <input id="jPassword" type="password" required minlength="6" placeholder="Kam az kam 6 harf">
+      <label>WhatsApp Number *</label>
+      <input id="jWhatsapp" required placeholder="03xxxxxxxxx">
+      <label>Easypaisa Number * (withdraw isi par aye ga)</label>
+      <input id="jEasypaisa" required placeholder="03xxxxxxxxx">
+      <label>Bank Account Number (agar hai to)</label>
+      <input id="jBank" placeholder="Bank account / IBAN">
+      <button class="jbtn" type="submit" id="jBtn">Account Banayein — Join Rs 750</button>
+    </form>
+    <div class="msg" id="jMsg"></div>
   </div>
 
   <h2>🏧 Withdraw Karein</h2>
@@ -177,6 +206,38 @@ document.getElementById('wBtn').onclick = async () => {
   if (res.ok){ msg.className = 'msg ok'; msg.textContent = '✅ Withdraw request bhej di gayi hai — owner approve karke paisa bhej de ga.'; load(); }
   else { msg.className = 'msg err'; msg.textContent = '❌ ' + (res.error || 'Request nahi gayi'); }
 };
+async function sha256(t){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+}
+document.getElementById('jForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('jBtn'), msg = document.getElementById('jMsg');
+  btn.disabled = true; btn.textContent = 'Account ban raha hai...';
+  msg.style.display = 'none';
+  try {
+    const res = await rpc('b_sponsor_signup', {
+      p_sponsor_username: U, p_sponsor_pass_hash: H,
+      p_pin: document.getElementById('jPin').value,
+      p_placement: document.getElementById('jPlacement').value,
+      p_full_name: document.getElementById('jName').value,
+      p_email: document.getElementById('jEmail').value,
+      p_username: document.getElementById('jUsername').value,
+      p_pass_hash: await sha256(document.getElementById('jPassword').value),
+      p_whatsapp: document.getElementById('jWhatsapp').value,
+      p_easypaisa: document.getElementById('jEasypaisa').value,
+      p_bank: document.getElementById('jBank').value
+    });
+    msg.style.display = 'block';
+    if (res.ok){
+      msg.className = 'msg ok';
+      msg.innerHTML = '✅ <b>Account ban gaya!</b> Username: <b>' + res.username + '</b> — ' + res.placed_under + ' ke neeche ' + (res.position === 'L' ? 'Left' : 'Right') + ' leg mein laga hai. New member ab apne username aur password se login kar sakta hai.';
+      document.getElementById('jForm').reset();
+      load();
+    } else { msg.className = 'msg err'; msg.textContent = '❌ ' + (res.error || 'Kuch ghalat ho gaya'); }
+  } catch(err){ msg.style.display = 'block'; msg.className = 'msg err'; msg.textContent = '❌ Connection ka masla — dobara koshish karein'; }
+  btn.disabled = false; btn.textContent = 'Account Banayein — Join Rs 750';
+});
 load();
 </script>
 </body>
