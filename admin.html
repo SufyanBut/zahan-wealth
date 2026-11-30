@@ -72,6 +72,12 @@
       <div class="msg" id="reqMsg"></div>
     </div>
 
+    <h2>🎟️ Pin Kharid Darkhwastein — Members Ki <span id="buyCount" style="font-size:15px;color:#f0f0f0"></span></h2>
+    <div class="panel">
+      <div class="scroll"><table id="buyTable"></table></div>
+      <div class="msg" id="buyMsg"></div>
+    </div>
+
     <h2>🏧 Withdraw Requests</h2>
     <div class="panel"><div class="scroll"><table id="wdTable"></table></div></div>
 
@@ -174,6 +180,17 @@ async function loadAll(){
         `<td>${q.status === 'pending' ? `<button class="small green" onclick="approveReq('${q.id}')">Approve — Pin Banayein</button> <button class="small red" onclick="rejectReq('${q.id}')">Reject</button>`
           : (q.status === 'approved' ? `<span class="pin">${q.pin_code || ''}</span><br><a href="${waLink}" target="_blank" style="color:#50dc78;font-weight:700">WhatsApp par Pin Bhejein</a>` : '—')}</td></tr>`;
     }).join('') : '<tr><td colspan="8">Abhi koi darkhwast nahi</td></tr>');
+  const buys = await rest('b_pin_purchases?select=*&order=created_at.desc&limit=50').catch(() => []);
+  const buyPend = buys.filter(b => b.status === 'pending');
+  document.getElementById('buyCount').textContent = buyPend.length ? `(${buyPend.length} nayi)` : '';
+  const buyRows = [...buyPend, ...buys.filter(b => b.status !== 'pending')];
+  document.getElementById('buyTable').innerHTML = '<tr><th>Tareekh</th><th>Member</th><th>Pins</th><th>Sender (Naam / Number)</th><th>Slip</th><th>Status</th><th>Action</th></tr>' +
+    (buyRows.length ? buyRows.map(b => {
+      const dt = new Date(b.created_at).toLocaleDateString('en-GB');
+      return `<tr><td>${dt}</td><td><b>${MEMBERS[b.member_id]?.username || ''}</b><br><small>${MEMBERS[b.member_id]?.full_name || ''}</small></td><td><b>${b.qty}</b> (Rs ${fmt(b.qty * 750)})</td><td>${b.sender_name ? b.sender_name + '<br>' : ''}${b.sender_account || '—'}</td>` +
+        `<td>${b.slip_path ? `<button class="small ghost" onclick="viewSlip('${b.slip_path}')">📷 Slip</button>` : '—'}</td><td>${b.status}</td>` +
+        `<td>${b.status === 'pending' ? `<button class="small green" onclick="approveBuy('${b.id}')">Approve — Pins Bhejein</button> <button class="small red" onclick="rejectBuy('${b.id}')">Reject</button>` : '—'}</td></tr>`;
+    }).join('') : '<tr><td colspan="7">Abhi koi darkhwast nahi</td></tr>');
   const wds = await rest('b_withdrawals?select=*&order=created_at.desc&limit=50');
   document.getElementById('sWdPending').textContent = wds.filter(w => w.status === 'pending').length;
   document.getElementById('sWdPaid').textContent = fmt(wds.filter(w => w.status === 'paid').reduce((s, w) => s + w.amount, 0));
@@ -209,6 +226,20 @@ window.approveReq = async (id) => {
 };
 window.rejectReq = async (id) => {
   await rest('b_pin_requests?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'rejected', decided_at: new Date().toISOString() }) });
+  loadAll();
+};
+window.approveBuy = async (id) => {
+  const rows = await rest('b_pin_purchases?select=*&id=eq.' + id);
+  const b = rows[0]; if (!b || b.status !== 'pending') return;
+  const prow = [];
+  for (let i = 0; i < b.qty; i++) prow.push({ code: newPinCode(), owner_id: b.member_id });
+  await rest('b_pins', { method: 'POST', body: JSON.stringify(prow) });
+  await rest('b_pin_purchases?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'approved', decided_at: new Date().toISOString() }) });
+  show('buyMsg', true, '✅ ' + b.qty + ' pins member ke wallet mein bhej diye gaye hain.');
+  loadAll();
+};
+window.rejectBuy = async (id) => {
+  await rest('b_pin_purchases?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'rejected', decided_at: new Date().toISOString() }) });
   loadAll();
 };
 window.decideWd = async (id, paid) => {

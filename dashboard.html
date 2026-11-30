@@ -101,11 +101,30 @@
     Naya member signup ke waqt aap ka username likhe ga — us ki joining par aap ko <b style="color:#50dc78">Rs 200 direct</b> mile ga.
   </div>
 
+  <h2>🎟️ Pin Lein — Admin Se</h2>
+  <div class="panel" id="pinBuy">
+    <div id="buyPayBox" style="background:#0c0c12;border:1px solid #2c2c3a;border-radius:9px;padding:12px;line-height:1.7">Payment account load ho raha hai...</div>
+    <form class="jform" id="buyForm">
+      <label>Kitne pins chahiye? * (1 pin = Rs 750)</label>
+      <select id="buyQty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>10</option></select>
+      <div id="buyTotal" style="margin-top:8px;color:#50dc78;font-weight:700">Kul raqam: Rs 750</div>
+      <label>Easypaisa Account ka Naam * (jis naam par account hai)</label>
+      <input id="buySenderName" required placeholder="Account holder ka naam">
+      <label>Jis Easypaisa Number se Paisa Bheja * (apna account number)</label>
+      <input id="buySender" required placeholder="03xxxxxxxxx">
+      <label>Payment Slip ki Photo *</label>
+      <input id="buySlip" type="file" accept="image/*" required>
+      <button class="jbtn" type="submit" id="buyBtn">Darkhwast Bhejein — Admin Approve Kare Ga</button>
+    </form>
+    <div class="msg" id="buyMsg"></div>
+    <div id="buyHist" style="margin-top:12px"></div>
+  </div>
+
   <h2>➕ New Member Join Karayein — Pin Se (Sponsor Mode)</h2>
   <div class="panel">
     <p style="color:#aaa;line-height:1.6">Jo member khud account na bana sake, us ka account aap yahan se bana dein — sponsor aap khud hon ge aur pin naye member ka lage ga. (⏰ Pin sirf 1 month ke liye valid hota hai.)</p>
     <form class="jform" id="jForm">
-      <div id="jPins" style="background:#0c0c12;border:1px solid #2c2c3a;border-radius:9px;padding:12px;margin-bottom:6px">🎟️ Mere available pins: <b style="color:#50dc78">...</b></div>
+      <div id="jPins" onclick="document.getElementById('pinBuy').scrollIntoView({behavior:'smooth'})" style="background:#0c0c12;border:1px solid #2c2c3a;border-radius:9px;padding:12px;margin-bottom:6px;cursor:pointer">🎟️ Mere available pins: <b style="color:#50dc78">...</b></div>
       <label>Placement</label>
       <select id="jPlacement"><option value="AUTO">Auto (kamzor leg mein)</option><option value="L">Left</option><option value="R">Right</option></select>
       <label>New Member ka Pura Naam *</label>
@@ -265,18 +284,49 @@ document.getElementById('jForm').addEventListener('submit', async e => {
   } catch(err){ msg.style.display = 'block'; msg.className = 'msg err'; msg.textContent = '❌ Connection ka masla — dobara koshish karein'; }
   btn.disabled = false; btn.textContent = 'Account Banayein — Join Rs 750';
 });
-async function loadPins(){
-  const el = document.getElementById('jPins'), btn = document.getElementById('jBtn');
+async function loadPins(){  const el = document.getElementById('jPins'), btn = document.getElementById('jBtn');
   try {
     const res = await rpc('b_my_pins', { p_username: U, p_pass_hash: H });
     if (res.ok){
-      el.innerHTML = '🎟️ Mere available pins: <b style="color:#50dc78">' + res.available + '</b>' + (res.available ? '' : ' — pin lene ke liye admin se rabta karein (Rs 750 per pin)');
+      el.innerHTML = '🎟️ Mere available pins: <b style="color:#50dc78">' + res.available + '</b>' + (res.available ? '' : ' — pin lene ke liye is par tap karein ya upar wala "Pin Lein" form bharein');
       btn.disabled = !res.available;
-      btn.textContent = res.available ? 'Account Banayein — 1 Pin Lage Ga' : 'Pin nahi hai — pehle admin se lein';
+      btn.textContent = res.available ? 'Account Banayein — 1 Pin Lage Ga' : 'Pin nahi hai — upar se pin lein';
       btn.style.opacity = res.available ? '1' : '.55';
+      const bh = document.getElementById('buyHist');
+      if (bh) bh.innerHTML = (res.purchases || []).length ? '<b style="color:#d4af37">Meri pin darkhwastein:</b>' + res.purchases.map(p => `<div class="row"><span>${p.qty} pin(s) — ${new Date(p.created_at).toLocaleDateString('en-GB')}</span><span>${p.status === 'pending' ? '⏳ Pending' : p.status === 'approved' ? '✅ Approved' : '❌ Rejected'}</span></div>`).join('') : '';
     }
   } catch(e){}
 }
+(async () => {
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/b_settings?select=key,value', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+    const rows = await r.json(); const S = {}; rows.forEach(x => S[x.key] = x.value);
+    let h = '';
+    if (S.pay_easypaisa_number) h += `📱 <b>Easypaisa:</b> ${S.pay_easypaisa_number} — ${S.pay_easypaisa_title || ''}<br>`;
+    if (S.pay_bank_number) h += `🏦 <b>${S.pay_bank_name || 'Bank'}:</b> ${S.pay_bank_number} — ${S.pay_bank_title || ''}<br>`;
+    document.getElementById('buyPayBox').innerHTML = (h || 'Payment account admin se lein.') + 'Is account par raqam bhejein, phir neeche form bharein — admin tasdeeq karke pins aap ke wallet mein bhej de ga.';
+  } catch(e){}
+})();
+document.getElementById('buyQty').onchange = e => { document.getElementById('buyTotal').textContent = 'Kul raqam: Rs ' + (parseInt(e.target.value, 10) * 750).toLocaleString('en-IN'); };
+document.getElementById('buyForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('buyBtn'), msg = document.getElementById('buyMsg');
+  const file = document.getElementById('buySlip').files[0];
+  if (!file){ msg.style.display = 'block'; msg.className = 'msg err'; msg.textContent = '❌ Slip ki photo lagayein'; return; }
+  if (file.size > 6 * 1024 * 1024){ msg.style.display = 'block'; msg.className = 'msg err'; msg.textContent = '❌ Photo 6 MB se chhoti rakhein'; return; }
+  btn.disabled = true; btn.textContent = 'Bhej rahe hain...'; msg.style.display = 'none';
+  try {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = 'pinbuy-' + U + '-' + Date.now() + '.' + ext;
+    const up = await fetch(SB_URL + '/storage/v1/object/slips/' + path, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': file.type || 'image/jpeg', 'x-upsert': 'false' }, body: file });
+    if (!up.ok) throw new Error('upload');
+    const res = await rpc('b_request_pin_buy', { p_username: U, p_pass_hash: H, p_qty: parseInt(document.getElementById('buyQty').value, 10), p_sender_name: document.getElementById('buySenderName').value, p_sender_account: document.getElementById('buySender').value, p_slip_path: path });
+    msg.style.display = 'block';
+    if (res.ok){ msg.className = 'msg ok'; msg.textContent = '✅ Darkhwast bhej di gayi! Admin tasdeeq karke pins aap ke wallet mein bhej de ga.'; document.getElementById('buyForm').reset(); document.getElementById('buyTotal').textContent = 'Kul raqam: Rs 750'; loadPins(); }
+    else { msg.className = 'msg err'; msg.textContent = '❌ ' + (res.error || 'Darkhwast nahi gayi'); }
+  } catch(err){ msg.style.display = 'block'; msg.className = 'msg err'; msg.textContent = '❌ Slip upload nahi ho saki — internet check karke dobara koshish karein'; }
+  btn.disabled = false; btn.textContent = 'Darkhwast Bhejein — Admin Approve Kare Ga';
+});
 load();
 </script>
 </body>
