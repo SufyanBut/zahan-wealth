@@ -120,6 +120,8 @@
       <input id="rqName" required placeholder="Aap ka naam">
       <label>WhatsApp Number * (isi number par pin mile ga)</label>
       <input id="rqWhatsapp" required placeholder="03xxxxxxxxx">
+      <label>Easypaisa Account ka Naam * (jis naam par account hai)</label>
+      <input id="rqSenderName" required placeholder="Account holder ka naam">
       <label>Jis Easypaisa Number se Paisa Bheja * (apna account number)</label>
       <input id="rqSender" required placeholder="03xxxxxxxxx">
       <label>Sponsor ka Username (jis ne aap ko link diya)</label>
@@ -168,8 +170,7 @@ async function rest(path){
     if (S.pay_easypaisa_number) pay += `📱 <b>Easypaisa:</b> ${S.pay_easypaisa_number} — ${S.pay_easypaisa_title || ''}<br>`;
     if (S.pay_bank_number) pay += `🏦 <b>Bank:</b> ${S.pay_bank_name || ''} — ${S.pay_bank_title || ''} — ${S.pay_bank_number}<br>`;
     if (pay) document.getElementById('payBox').innerHTML = pay +
-      'Payment ke baad neeche wale form mein slip ke saath darkhwast bhejein — tasdeeq ke baad aap ko WhatsApp par E-Pin mil jaye ga.<br>' +
-      `<a class="wa" target="_blank" href="https://wa.me/${WA}?text=${encodeURIComponent('Assalam o Alaikum, main ne Rs 750 bhej diye hain, mujhe E-Pin chahiye. Ye raha screenshot:')}">📲 Ya WhatsApp par Screenshot Bhejein</a>`;
+      'Payment ke baad neeche wala form bharein aur slip ki photo lagayein — tasdeeq ke baad aap ko WhatsApp par E-Pin mil jaye ga.';
     const prods = await rest('b_products?select=*&order=created_at');
     if (prods.length){
       document.getElementById('prodEmpty').style.display = 'none';
@@ -206,6 +207,7 @@ async function rest(path){
         body: JSON.stringify({
           full_name: document.getElementById('rqName').value.trim(),
           whatsapp: document.getElementById('rqWhatsapp').value.trim(),
+          sender_name: document.getElementById('rqSenderName').value.trim(),
           sender_account: document.getElementById('rqSender').value.trim(),
           sponsor_username: document.getElementById('rqSponsor').value.trim() || null,
           desired_username: document.getElementById('rqUsername').value.trim() || null,
@@ -214,7 +216,7 @@ async function rest(path){
       showMsg(true, '✅ Darkhwast mil gayi! Payment ki tasdeeq ke baad aap ko isi WhatsApp number par E-Pin mil jaye ga. Phir Join page par ja kar apna account khud banayein.');
       form.reset();
     } catch(err){
-      showMsg(false, '❌ Darkhwast nahi gayi — internet check karke dobara koshish karein, ya WhatsApp par slip bhej dein.');
+      showMsg(false, '❌ Darkhwast nahi gayi — internet check karke dobara koshish karein.');
     }
     btn.disabled = false; btn.textContent = 'Darkhwast Bhejein';
   });

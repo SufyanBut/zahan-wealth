@@ -158,11 +158,11 @@ async function loadAll(){
   const pend = reqs.filter(q => q.status === 'pending');
   document.getElementById('reqCount').textContent = pend.length ? `(${pend.length} nayi)` : '';
   const reqRows = [...pend, ...reqs.filter(q => q.status !== 'pending')];
-  document.getElementById('reqTable').innerHTML = '<tr><th>Tareekh</th><th>Naam</th><th>WhatsApp</th><th>Sender Account</th><th>Sponsor</th><th>Slip</th><th>Status</th><th>Action</th></tr>' +
+  document.getElementById('reqTable').innerHTML = '<tr><th>Tareekh</th><th>Naam</th><th>WhatsApp</th><th>Sender (Naam / Number)</th><th>Sponsor</th><th>Slip</th><th>Status</th><th>Action</th></tr>' +
     (reqRows.length ? reqRows.map(q => {
       const dt = new Date(q.created_at).toLocaleDateString('en-GB');
       const waLink = q.pin_code ? 'https://wa.me/' + waNum(q.whatsapp) + '?text=' + encodeURIComponent(`Assalam o Alaikum ${q.full_name}! Aap ki Rs 750 payment confirm ho gayi ✅\n🎫 Aap ka E-Pin: ${q.pin_code}\n👤 Sponsor username: ${q.sponsor_username || 'zahanwealth'}\n🔗 Account yahan banayein: https://sufyanbut.github.io/zahan-wealth/signup.html?sponsor=${encodeURIComponent(q.sponsor_username || 'zahanwealth')}\nPin aur sponsor username daal kar apna account khud banayein.\n⏰ Note: Ye pin sirf 1 month ke liye valid hai — jald account bana lein, warna pin expired ho jayega.`) : '';
-      return `<tr><td>${dt}</td><td><b>${q.full_name}</b>${q.desired_username ? '<br><small>username: ' + q.desired_username + '</small>' : ''}</td><td>${q.whatsapp}</td><td>${q.sender_account || '—'}</td><td>${q.sponsor_username || '—'}</td>` +
+      return `<tr><td>${dt}</td><td><b>${q.full_name}</b>${q.desired_username ? '<br><small>username: ' + q.desired_username + '</small>' : ''}</td><td>${q.whatsapp}</td><td>${q.sender_name ? q.sender_name + '<br>' : ''}${q.sender_account || '—'}</td><td>${q.sponsor_username || '—'}</td>` +
         `<td><button class="small ghost" onclick="viewSlip('${q.slip_path}')">📷 Slip</button></td><td>${q.status}</td>` +
         `<td>${q.status === 'pending' ? `<button class="small green" onclick="approveReq('${q.id}')">Approve — Pin Banayein</button> <button class="small red" onclick="rejectReq('${q.id}')">Reject</button>`
           : (q.status === 'approved' ? `<span class="pin">${q.pin_code || ''}</span><br><a href="${waLink}" target="_blank" style="color:#50dc78;font-weight:700">WhatsApp par Pin Bhejein</a>` : '—')}</td></tr>`;
