@@ -82,7 +82,7 @@
     <div class="panel"><div class="scroll"><table id="wdTable"></table></div></div>
 
     <h2>👥 Members</h2>
-    <div class="panel"><div class="scroll"><table id="memTable"></table></div></div>
+    <div class="panel"><div class="scroll"><table id="memTable"></table></div><div class="msg" id="memMsg"></div></div>
 
     <h2>🛍️ Products (baad mein add karein)</h2>
     <div class="panel">
@@ -197,7 +197,7 @@ async function loadAll(){
   document.getElementById('wdTable').innerHTML = '<tr><th>Member</th><th>Raqam</th><th>Method / Account</th><th>Status</th><th>Action</th></tr>' +
     (wds.length ? wds.map(w => `<tr><td>${MEMBERS[w.member_id]?.username || ''}<br><small>${MEMBERS[w.member_id]?.full_name || ''}</small></td><td>Rs ${fmt(w.amount)}</td><td>${w.method}<br><small>${w.account || ''}</small></td><td>${w.status}</td><td>${w.status === 'pending' ? `<button class="small green" onclick="decideWd('${w.id}',true)">Paid ✓</button> <button class="small red" onclick="decideWd('${w.id}',false)">Reject</button>` : '—'}</td></tr>`).join('') : '<tr><td colspan="5">Koi request nahi</td></tr>');
   document.getElementById('memTable').innerHTML = '<tr><th>Username</th><th>Naam</th><th>Sponsor</th><th>Wallet</th><th>Pairs</th><th>Status</th><th>Action</th></tr>' +
-    members.map(m => `<tr><td><b>${m.username}</b></td><td>${m.full_name}</td><td>${m.sponsor_id ? (MEMBERS[m.sponsor_id]?.username || '') : (m.is_root ? '👑 Owner' : '')}</td><td>Rs ${fmt(m.wallet_balance)}</td><td>${m.pairs_credited}</td><td>${m.status}</td><td>${m.is_root ? '—' : `<button class="small ${m.status === 'active' ? 'red' : 'green'}" onclick="toggleBlock('${m.id}','${m.status}')">${m.status === 'active' ? 'Block' : 'Unblock'}</button>`}</td></tr>`).join('');
+    members.map(m => `<tr><td><b>${m.username}</b></td><td>${m.full_name}</td><td>${m.sponsor_id ? (MEMBERS[m.sponsor_id]?.username || '') : (m.is_root ? '👑 Owner' : '')}</td><td>Rs ${fmt(m.wallet_balance)}</td><td>${m.pairs_credited}</td><td>${m.status}</td><td>${m.is_root ? '—' : `<button class="small ${m.status === 'active' ? 'red' : 'green'}" onclick="toggleBlock('${m.id}','${m.status}')">${m.status === 'active' ? 'Block' : 'Unblock'}</button> <button class="small ghost" onclick="resetPass('${m.id}','${m.username}')">🔑 Password</button>`}</td></tr>`).join('');
   const prods = await rest('b_products?select=*&order=created_at');
   document.getElementById('prTable').innerHTML = '<tr><th>Naam</th><th>Price</th><th></th></tr>' +
     (prods.length ? prods.map(p => `<tr><td>${p.name}</td><td>Rs ${fmt(p.price)}</td><td><button class="small red" onclick="delProduct('${p.id}')">Delete</button></td></tr>`).join('') : '<tr><td colspan="3">Abhi koi product nahi</td></tr>');
@@ -258,6 +258,20 @@ window.decideWd = async (id, paid) => {
 window.toggleBlock = async (id, status) => {
   await rest('b_members?id=eq.' + id, { method:'PATCH', body: JSON.stringify({ status: status === 'active' ? 'blocked' : 'active' }) });
   loadAll();
+};
+async function sha256(t){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+}
+window.resetPass = async (id, username) => {
+  const np = prompt(username + ' ke liye NAYA password likhein (kam az kam 6 harf) — ye password member ko bata dein, wo login karke khud bhi badal sakta hai:');
+  if (np === null) return;
+  if (np.length < 6){ show('memMsg', false, '❌ Password kam az kam 6 harf ka rakhein — change nahi hua'); return; }
+  if (!confirm(username + ' ka password change karke "' + np + '" kar diya jaye?')) return;
+  try {
+    await rest('b_members?id=eq.' + id, { method:'PATCH', body: JSON.stringify({ pass_hash: await sha256(np) }) });
+    show('memMsg', true, '✅ ' + username + ' ka password change ho gaya — naya password: ' + np + ' — member ko bata dein.');
+  } catch(e){ show('memMsg', false, '❌ Password change nahi ho saka — dobara koshish karein'); }
 };
 window.delProduct = async id => { await rest('b_products?id=eq.' + id, { method:'DELETE' }); loadAll(); };
 
