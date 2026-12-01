@@ -53,12 +53,17 @@
   .invite code { background:#0c0c12; padding:3px 9px; border-radius:6px; color:#d4af37; font-size:16px; }
   .jform label { display:block; margin:11px 0 5px; font-size:14px; color:#ccc; }
   .jbtn { background:#d4af37; color:#0c0c12; border:none; width:100%; margin-top:18px; padding:13px; border-radius:9px; font-weight:800; cursor:pointer; font-size:16px; }
+
+  .modalBg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:60; align-items:flex-start; justify-content:center; overflow-y:auto; padding:16px 10px; }
+  .modalCard { background:#12121c; border:1px solid #d4af37; border-radius:16px; max-width:560px; width:100%; padding:20px; margin:14px 0; }
+  .closeX { float:right; background:transparent; border:1px solid #d4af37; color:#d4af37; border-radius:8px; padding:5px 13px; cursor:pointer; font-weight:700; font-size:14px; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">📊 Mera Dashboard — <span id="who"></span></div>
   <div>
+    <button id="profileBtn">👤 Meri Profile</button>
     <a href="signup.html">➕ Naya Member Join Karwayein</a>
     <button class="ghost" id="logout">Logout</button>
   </div>
@@ -68,34 +73,6 @@
     <p>💰 Mera Wallet Balance</p>
     <div class="amt" id="wallet">Rs ...</div>
     <p id="walletSub">Kul nikala gaya: Rs 0</p>
-  </div>
-
-  <h2>👤 Meri Profile</h2>
-  <div class="panel" id="profileBox">
-    <div class="row"><span style="color:#aaa">Pura Naam</span><b id="pfName">...</b></div>
-    <div class="row"><span style="color:#aaa">Username</span><b id="pfUser">...</b></div>
-    <div class="row"><span style="color:#aaa">Email</span><span id="pfEmail">...</span></div>
-    <div class="row"><span style="color:#aaa">WhatsApp</span><span id="pfWhatsapp">...</span></div>
-    <div class="row"><span style="color:#aaa">Easypaisa (withdraw account)</span><span id="pfEasypaisa">...</span></div>
-    <div class="row"><span style="color:#aaa">Bank Account</span><span id="pfBank">...</span></div>
-    <div class="row"><span style="color:#aaa">Sponsor</span><span id="pfSponsor">...</span></div>
-    <div class="row"><span style="color:#aaa">Joining ki Tareekh</span><span id="pfJoined">...</span></div>
-    <div class="row"><span style="color:#aaa">Account Status</span><b id="pfStatus">...</b></div>
-  </div>
-
-  <h2>🔑 Password Change Karein</h2>
-  <div class="panel">
-    <form class="jform" id="pwForm">
-      <label>Purana (Current) Password *</label>
-      <input id="pwOld" type="password" required placeholder="Jo password abhi use ho raha hai">
-      <label>Naya Password * (kam az kam 6 harf)</label>
-      <input id="pwNew" type="password" required minlength="6" placeholder="Naya password">
-      <label>Naya Password Dobara Likhein *</label>
-      <input id="pwConfirm" type="password" required placeholder="Naya password confirm karein">
-      <button class="jbtn" type="submit" id="pwBtn">Password Change Karein</button>
-    </form>
-    <div class="msg" id="pwMsg"></div>
-    <p style="color:#aaa;margin-top:10px;font-size:14px">Password bhool jayein to admin se rabta karein — admin aap ka password reset kar de ga, phir aap yahan se apna pasandeeda password laga lein.</p>
   </div>
 
   <h2>📈 Meri Kamai</h2>
@@ -189,6 +166,39 @@
   <h2>📜 Meri History (Ledger)</h2>
   <div class="panel" id="ledger">Loading...</div>
 </main>
+
+<div class="modalBg" id="profileModal">
+  <div class="modalCard">
+    <button class="closeX" id="pmClose">✕ Band</button>
+    <h2 style="color:#d4af37;margin:2px 0 12px">👤 Meri Profile</h2>
+<div class="panel" id="profileBox">
+  <div class="row"><span style="color:#aaa">Pura Naam</span><b id="pfName">...</b></div>
+  <div class="row"><span style="color:#aaa">Username</span><b id="pfUser">...</b></div>
+  <div class="row"><span style="color:#aaa">Email</span><span id="pfEmail">...</span></div>
+  <div class="row"><span style="color:#aaa">WhatsApp</span><span id="pfWhatsapp">...</span></div>
+  <div class="row"><span style="color:#aaa">Easypaisa (withdraw account)</span><span id="pfEasypaisa">...</span></div>
+  <div class="row"><span style="color:#aaa">Bank Account</span><span id="pfBank">...</span></div>
+  <div class="row"><span style="color:#aaa">Sponsor</span><span id="pfSponsor">...</span></div>
+  <div class="row"><span style="color:#aaa">Joining ki Tareekh</span><span id="pfJoined">...</span></div>
+  <div class="row"><span style="color:#aaa">Account Status</span><b id="pfStatus">...</b></div>
+</div>
+
+<h3 style="color:#d4af37;margin:20px 0 4px">🔑 Password Change Karein</h3>
+<div class="panel">
+  <form class="jform" id="pwForm">
+    <label>Purana (Current) Password *</label>
+    <input id="pwOld" type="password" required placeholder="Jo password abhi use ho raha hai">
+    <label>Naya Password * (kam az kam 6 harf)</label>
+    <input id="pwNew" type="password" required minlength="6" placeholder="Naya password">
+    <label>Naya Password Dobara Likhein *</label>
+    <input id="pwConfirm" type="password" required placeholder="Naya password confirm karein">
+    <button class="jbtn" type="submit" id="pwBtn">Password Change Karein</button>
+  </form>
+  <div class="msg" id="pwMsg"></div>
+  <p style="color:#aaa;margin-top:10px;font-size:14px">Password bhool jayein to admin se rabta karein — admin aap ka password reset kar de ga, phir aap yahan se apna pasandeeda password laga lein.</p>
+</div>
+  </div>
+</div>
 
 <script>
 const SB_URL = 'https://ihvljayrubdrmimqhons.supabase.co';   // TODO
@@ -355,6 +365,9 @@ document.getElementById('buyForm').addEventListener('submit', async e => {
   } catch(err){ msg.style.display = 'block'; msg.className = 'msg err'; msg.textContent = '❌ Slip upload nahi ho saki — internet check karke dobara koshish karein'; }
   btn.disabled = false; btn.textContent = 'Darkhwast Bhejein — Admin Approve Kare Ga';
 });
+document.getElementById('profileBtn').onclick = () => { document.getElementById('profileModal').style.display = 'flex'; };
+document.getElementById('pmClose').onclick = () => { document.getElementById('profileModal').style.display = 'none'; };
+document.getElementById('profileModal').addEventListener('click', e => { if (e.target.id === 'profileModal') e.target.style.display = 'none'; });
 async function loadProfile(){
   try {
     const P = await rpc('b_profile', { p_username: U, p_pass_hash: H });
