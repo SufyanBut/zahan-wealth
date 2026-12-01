@@ -70,6 +70,34 @@
     <p id="walletSub">Kul nikala gaya: Rs 0</p>
   </div>
 
+  <h2>👤 Meri Profile</h2>
+  <div class="panel" id="profileBox">
+    <div class="row"><span style="color:#aaa">Pura Naam</span><b id="pfName">...</b></div>
+    <div class="row"><span style="color:#aaa">Username</span><b id="pfUser">...</b></div>
+    <div class="row"><span style="color:#aaa">Email</span><span id="pfEmail">...</span></div>
+    <div class="row"><span style="color:#aaa">WhatsApp</span><span id="pfWhatsapp">...</span></div>
+    <div class="row"><span style="color:#aaa">Easypaisa (withdraw account)</span><span id="pfEasypaisa">...</span></div>
+    <div class="row"><span style="color:#aaa">Bank Account</span><span id="pfBank">...</span></div>
+    <div class="row"><span style="color:#aaa">Sponsor</span><span id="pfSponsor">...</span></div>
+    <div class="row"><span style="color:#aaa">Joining ki Tareekh</span><span id="pfJoined">...</span></div>
+    <div class="row"><span style="color:#aaa">Account Status</span><b id="pfStatus">...</b></div>
+  </div>
+
+  <h2>🔑 Password Change Karein</h2>
+  <div class="panel">
+    <form class="jform" id="pwForm">
+      <label>Purana (Current) Password *</label>
+      <input id="pwOld" type="password" required placeholder="Jo password abhi use ho raha hai">
+      <label>Naya Password * (kam az kam 6 harf)</label>
+      <input id="pwNew" type="password" required minlength="6" placeholder="Naya password">
+      <label>Naya Password Dobara Likhein *</label>
+      <input id="pwConfirm" type="password" required placeholder="Naya password confirm karein">
+      <button class="jbtn" type="submit" id="pwBtn">Password Change Karein</button>
+    </form>
+    <div class="msg" id="pwMsg"></div>
+    <p style="color:#aaa;margin-top:10px;font-size:14px">Password bhool jayein to admin se rabta karein — admin aap ka password reset kar de ga, phir aap yahan se apna pasandeeda password laga lein.</p>
+  </div>
+
   <h2>📈 Meri Kamai</h2>
   <div class="cards">
     <div class="card"><div class="v" id="cDirect">–</div><p>Direct Income (kul)</p></div>
@@ -327,6 +355,43 @@ document.getElementById('buyForm').addEventListener('submit', async e => {
   } catch(err){ msg.style.display = 'block'; msg.className = 'msg err'; msg.textContent = '❌ Slip upload nahi ho saki — internet check karke dobara koshish karein'; }
   btn.disabled = false; btn.textContent = 'Darkhwast Bhejein — Admin Approve Kare Ga';
 });
+async function loadProfile(){
+  try {
+    const P = await rpc('b_profile', { p_username: U, p_pass_hash: H });
+    if (!P.ok) return;
+    document.getElementById('pfName').textContent = P.full_name || '—';
+    document.getElementById('pfUser').textContent = P.username || '—';
+    document.getElementById('pfEmail').textContent = P.email || '—';
+    document.getElementById('pfWhatsapp').textContent = P.whatsapp || '—';
+    document.getElementById('pfEasypaisa').textContent = P.easypaisa || '—';
+    document.getElementById('pfBank').textContent = P.bank_account || '—';
+    document.getElementById('pfSponsor').textContent = P.sponsor || '—';
+    document.getElementById('pfJoined').textContent = P.joined ? new Date(P.joined).toLocaleDateString('en-GB') : '—';
+    const st = document.getElementById('pfStatus');
+    st.textContent = P.status === 'active' ? '✅ Active' : '⛔ Blocked';
+    st.style.color = P.status === 'active' ? '#50dc78' : '#ff8080';
+  } catch(e){}
+}
+document.getElementById('pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('pwBtn'), msg = document.getElementById('pwMsg');
+  const oldP = document.getElementById('pwOld').value, newP = document.getElementById('pwNew').value, conf = document.getElementById('pwConfirm').value;
+  msg.style.display = 'block';
+  if (newP.length < 6){ msg.className = 'msg err'; msg.textContent = '❌ Naya password kam az kam 6 harf ka rakhein'; return; }
+  if (newP !== conf){ msg.className = 'msg err'; msg.textContent = '❌ Naya password aur confirm password aik jaisay nahi hain'; return; }
+  if (newP === oldP){ msg.className = 'msg err'; msg.textContent = '❌ Naya password purane se alag rakhein'; return; }
+  btn.disabled = true; btn.textContent = 'Change ho raha hai...';
+  try {
+    const res = await rpc('b_change_password', { p_username: U, p_old_hash: await sha256(oldP), p_new_hash: await sha256(newP) });
+    if (res.ok){
+      localStorage.setItem('bp_hash', await sha256(newP));
+      msg.className = 'msg ok'; msg.textContent = '✅ Password change ho gaya! Page refresh ho raha hai — agli dafa naye password se login hoga.';
+      setTimeout(() => location.reload(), 1500);
+    } else { msg.className = 'msg err'; msg.textContent = '❌ ' + (res.error || 'Password change nahi ho saka'); }
+  } catch(err){ msg.className = 'msg err'; msg.textContent = '❌ Connection ka masla — dobara koshish karein'; }
+  btn.disabled = false; btn.textContent = 'Password Change Karein';
+});
+loadProfile();
 load();
 </script>
 </body>
