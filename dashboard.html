@@ -57,15 +57,29 @@
   .modalBg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:60; align-items:flex-start; justify-content:center; overflow-y:auto; padding:16px 10px; }
   .modalCard { background:#12121c; border:1px solid #d4af37; border-radius:16px; max-width:560px; width:100%; padding:20px; margin:14px 0; }
   .closeX { float:right; background:transparent; border:1px solid #d4af37; color:#d4af37; border-radius:8px; padding:5px 13px; cursor:pointer; font-weight:700; font-size:14px; }
+
+  .avatarBtn { border-radius:24px !important; padding:9px 16px !important; }
+  .menuDrop { display:none; position:absolute; right:0; top:54px; width:272px; background:#181822; border:1px solid #d4af37; border-radius:14px; padding:10px; z-index:70; box-shadow:0 12px 30px rgba(0,0,0,.55); text-align:left; }
+  .mdHead { display:flex; gap:10px; align-items:center; padding:8px; border-bottom:1px solid #2c2c3a; margin-bottom:6px; }
+  .mdAvatar { width:42px; height:42px; border-radius:50%; background:#d4af37; color:#0c0c12; display:flex; align-items:center; justify-content:center; font-weight:800; flex:none; }
+  .mdItem { display:block; width:100%; text-align:left; background:transparent !important; border:none; color:#f0f0f0 !important; padding:11px 9px !important; font-size:15px !important; cursor:pointer; border-radius:8px; font-weight:600; }
+  .mdItem:hover { background:#23232f !important; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">📊 Mera Dashboard — <span id="who"></span></div>
-  <div>
-    <button id="profileBtn">👤 Meri Profile</button>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <a href="signup.html">➕ Naya Member Join Karwayein</a>
-    <button class="ghost" id="logout">Logout</button>
+    <div style="position:relative">
+      <button id="avatarBtn" class="avatarBtn"><span id="avatarInit">?</span> ▾</button>
+      <div class="menuDrop" id="menuDrop">
+        <div class="mdHead"><div class="mdAvatar" id="mdInit">?</div><div><div id="mdUser" style="font-weight:800"></div><div id="mdEmail" style="color:#aaa;font-size:12px"></div></div></div>
+        <button class="mdItem" id="miProfile">👤 My Profile</button>
+        <button class="mdItem" id="miPass">🔑 Change Password</button>
+        <button class="mdItem" id="logout" style="color:#ff8080 !important">🚪 Logout</button>
+      </div>
+    </div>
   </div>
 </header>
 <main>
@@ -170,7 +184,7 @@
 <div class="modalBg" id="profileModal">
   <div class="modalCard">
     <button class="closeX" id="pmClose">✕ Band</button>
-    <h2 style="color:#d4af37;margin:2px 0 12px">👤 Meri Profile</h2>
+    <h2 style="color:#d4af37;margin:2px 0 12px">👤 My Profile</h2>
 <div class="panel" id="profileBox">
   <div class="row"><span style="color:#aaa">Pura Naam</span><b id="pfName">...</b></div>
   <div class="row"><span style="color:#aaa">Username</span><b id="pfUser">...</b></div>
@@ -181,9 +195,13 @@
   <div class="row"><span style="color:#aaa">Sponsor</span><span id="pfSponsor">...</span></div>
   <div class="row"><span style="color:#aaa">Joining ki Tareekh</span><span id="pfJoined">...</span></div>
   <div class="row"><span style="color:#aaa">Account Status</span><b id="pfStatus">...</b></div>
+  </div>
 </div>
 
-<h3 style="color:#d4af37;margin:20px 0 4px">🔑 Password Change Karein</h3>
+<div class="modalBg" id="pwModal">
+  <div class="modalCard">
+    <button class="closeX" id="pwClose">✕ Band</button>
+    <h2 style="color:#d4af37;margin:2px 0 12px">🔑 Change Password</h2>
 <div class="panel">
   <form class="jform" id="pwForm">
     <label>Purana (Current) Password *</label>
@@ -365,9 +383,18 @@ document.getElementById('buyForm').addEventListener('submit', async e => {
   } catch(err){ msg.style.display = 'block'; msg.className = 'msg err'; msg.textContent = '❌ Slip upload nahi ho saki — internet check karke dobara koshish karein'; }
   btn.disabled = false; btn.textContent = 'Darkhwast Bhejein — Admin Approve Kare Ga';
 });
-document.getElementById('profileBtn').onclick = () => { document.getElementById('profileModal').style.display = 'flex'; };
+const menuDrop = document.getElementById('menuDrop');
+document.getElementById('avatarInit').textContent = U.slice(0, 2).toUpperCase();
+document.getElementById('mdInit').textContent = U.slice(0, 2).toUpperCase();
+document.getElementById('mdUser').textContent = U;
+document.getElementById('avatarBtn').onclick = e => { e.stopPropagation(); menuDrop.style.display = menuDrop.style.display === 'block' ? 'none' : 'block'; };
+document.addEventListener('click', e => { if (!menuDrop.contains(e.target)) menuDrop.style.display = 'none'; });
+document.getElementById('miProfile').onclick = () => { menuDrop.style.display = 'none'; document.getElementById('profileModal').style.display = 'flex'; };
+document.getElementById('miPass').onclick = () => { menuDrop.style.display = 'none'; document.getElementById('pwModal').style.display = 'flex'; };
 document.getElementById('pmClose').onclick = () => { document.getElementById('profileModal').style.display = 'none'; };
+document.getElementById('pwClose').onclick = () => { document.getElementById('pwModal').style.display = 'none'; };
 document.getElementById('profileModal').addEventListener('click', e => { if (e.target.id === 'profileModal') e.target.style.display = 'none'; });
+document.getElementById('pwModal').addEventListener('click', e => { if (e.target.id === 'pwModal') e.target.style.display = 'none'; });
 async function loadProfile(){
   try {
     const P = await rpc('b_profile', { p_username: U, p_pass_hash: H });
@@ -375,6 +402,7 @@ async function loadProfile(){
     document.getElementById('pfName').textContent = P.full_name || '—';
     document.getElementById('pfUser').textContent = P.username || '—';
     document.getElementById('pfEmail').textContent = P.email || '—';
+    document.getElementById('mdEmail').textContent = P.email || '';
     document.getElementById('pfWhatsapp').textContent = P.whatsapp || '—';
     document.getElementById('pfEasypaisa').textContent = P.easypaisa || '—';
     document.getElementById('pfBank').textContent = P.bank_account || '—';
