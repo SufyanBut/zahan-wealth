@@ -3,46 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zahan Wealth — Binary Team Plan</title>
+<title>Zahan Wealth Store — Premium E-Commerce</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
   body { background:#0c0c12; color:#f0f0f0; }
-  header { background:#12121c; border-bottom:2px solid #d4af37; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; position:sticky; top:0; z-index:10; }
-  .brand { color:#d4af37; font-size:22px; font-weight:800; }
-  nav a { color:#f0f0f0; text-decoration:none; margin-left:14px; font-size:15px; }
-  nav a.btn { background:#d4af37; color:#0c0c12; padding:8px 16px; border-radius:8px; font-weight:700; }
-  .hero { text-align:center; padding:56px 18px 40px; background:radial-gradient(ellipse at top,#1d1d2e,#0c0c12); }
-  .hero h1 { font-size:34px; line-height:1.3; }
+  header { background:#12121c; border-bottom:2px solid #d4af37; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10; }
+  .brand { color:#f0f0f0; font-size:24px; font-weight:800; line-height:1.15; letter-spacing:1px; }
+  .brand span { color:#d4af37; }
+  .brand small { display:block; font-size:11px; letter-spacing:4px; color:#aaa; font-weight:600; }
+  .menu { position:relative; }
+  .menu button { background:none; border:none; color:#f0f0f0; font-size:28px; cursor:pointer; padding:4px 8px; line-height:1; }
+  .dropdown { display:none; position:absolute; right:0; top:48px; background:#181822; border:1px solid #d4af37; border-radius:12px; min-width:190px; padding:8px; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  .dropdown.open { display:block; }
+  .dropdown a { display:block; color:#f0f0f0; text-decoration:none; padding:12px 14px; border-radius:8px; font-size:16px; }
+  .dropdown a:hover { background:#23232f; }
+  .dropdown a.gold { background:#d4af37; color:#0c0c12; font-weight:700; text-align:center; margin-top:6px; }
+  .hero { text-align:center; padding:60px 18px 46px; background:radial-gradient(ellipse at top,#2a2113,#0c0c12); }
+  .hero .badge { display:inline-block; border:1px solid #d4af37; color:#d4af37; letter-spacing:4px; font-size:13px; font-weight:700; padding:8px 18px; border-radius:30px; margin-bottom:22px; }
+  .hero h1 { font-size:38px; line-height:1.25; }
   .hero h1 span { color:#d4af37; }
-  .hero p { color:#aaa; margin:14px auto; max-width:560px; font-size:17px; line-height:1.6; }
-  .joinbadge { display:inline-block; background:#d4af37; color:#0c0c12; font-weight:800; font-size:20px; padding:10px 26px; border-radius:30px; margin:10px 0 20px; }
-  .cta a { display:inline-block; margin:6px; padding:13px 30px; border-radius:10px; text-decoration:none; font-weight:700; font-size:17px; }
-  .cta .gold { background:#d4af37; color:#0c0c12; }
-  .cta .ghost { border:2px solid #d4af37; color:#d4af37; }
+  .hero p { color:#aaa; margin:16px auto 24px; max-width:560px; font-size:17px; line-height:1.6; }
+  .hero .cta { display:inline-block; background:#d4af37; color:#0c0c12; padding:14px 34px; border-radius:30px; text-decoration:none; font-weight:800; font-size:17px; }
+  .feats { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; max-width:1000px; margin:0 auto; padding:30px 18px 10px; }
+  .feat { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:20px; display:flex; gap:14px; align-items:center; }
+  .feat .ic { font-size:30px; }
+  .feat h3 { font-size:17px; margin-bottom:4px; }
+  .feat p { color:#aaa; font-size:14px; }
   section { max-width:1000px; margin:0 auto; padding:34px 18px; }
   h2 { color:#d4af37; font-size:26px; margin-bottom:18px; text-align:center; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
-  .card { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:22px; text-align:center; }
-  .card .big { font-size:30px; font-weight:800; color:#50dc78; }
-  .card h3 { margin-bottom:8px; font-size:18px; }
-  .card p { color:#aaa; font-size:14px; line-height:1.5; }
-  .ladder { display:grid; grid-template-columns:1fr 1fr; gap:8px 26px; background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:22px; }
-  .ladder div { display:flex; justify-content:space-between; border-bottom:1px dashed #2c2c3a; padding:7px 0; font-size:15px; }
-  .ladder b { color:#d4af37; }
-  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
-  .step { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:20px; }
-  .step .n { background:#d4af37; color:#0c0c12; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; margin-bottom:10px; }
-  .step p { color:#aaa; font-size:14px; line-height:1.55; margin-top:6px; }
-  .paybox { background:#181822; border:1px solid #d4af37; border-radius:14px; padding:24px; line-height:1.9; font-size:16px; }
-  .paybox b { color:#d4af37; }
-  .wa { display:inline-block; background:#25d366; color:#fff; padding:12px 26px; border-radius:10px; text-decoration:none; font-weight:700; margin-top:14px; }
   .products { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
   .prod { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:16px; text-align:center; }
   .prod img { width:100%; height:150px; object-fit:cover; border-radius:10px; }
   .prod .price { color:#50dc78; font-weight:800; font-size:18px; }
   .empty { text-align:center; color:#aaa; background:#181822; border:1px dashed #2c2c3a; border-radius:14px; padding:30px; }
-  .rules { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:22px; line-height:2; font-size:16px; }
-  .rules b { color:#50dc78; }
+  .paybox { background:#181822; border:1px solid #d4af37; border-radius:14px; padding:24px; line-height:1.9; font-size:16px; }
+  .paybox b { color:#d4af37; }
   .reqform { background:#181822; border:1px solid #2c2c3a; border-radius:14px; padding:24px; margin-top:16px; }
   .reqform label { display:block; margin:12px 0 5px; font-size:14px; color:#ccc; }
   .reqform input { width:100%; padding:12px; border-radius:9px; border:1px solid #2c2c3a; background:#0c0c12; color:#f0f0f0; font-size:16px; }
@@ -52,61 +47,40 @@
   .reqmsg.ok { background:#12351f; border:1px solid #50dc78; display:block; }
   footer { text-align:center; padding:30px 18px; color:#888; border-top:1px solid #2c2c3a; line-height:1.8; }
   footer b { color:#d4af37; }
-  @media(max-width:600px){ .ladder{grid-template-columns:1fr;} .hero h1{font-size:27px;} }
+  @media(max-width:600px){ .hero h1{font-size:28px;} .brand{font-size:20px;} }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand" id="siteName">Zahan Wealth</div>
-  <nav>
-    <a href="#plan">Plan</a><a href="#products">Products</a><a href="#pin">Pin Khareedein</a>
-    <a href="login.html">Login</a><a href="signup.html" class="btn">Join Karein</a>
-  </nav>
+  <div class="brand"><span id="siteName">ZAHAN WEALTH</span> STORE<small>PREMIUM E-COMMERCE</small></div>
+  <div class="menu">
+    <button id="menuBtn" aria-label="Menu">☰</button>
+    <div class="dropdown" id="menuDrop">
+      <a href="#products">🛍️ Products</a>
+      <a href="#pin">🎫 Pin Khareedein</a>
+      <a href="login.html">🔐 Sign In</a>
+      <a href="signup.html" class="gold">📝 Sign Up</a>
+    </div>
+  </div>
 </header>
 
 <div class="hero">
-  <h1>Ghar Baithe <span>Online Kamai</span><br>Binary Team Plan</h1>
-  <p>Ek dafa joining, zindagi bhar kamai ka mauqa. Apni team banayein — Direct income, Pair income aur bare Rewards — sab kuch aap ke apne dashboard par.</p>
-  <div class="joinbadge">Joining sirf Rs 750</div>
-  <div class="cta">
-    <a class="gold" href="signup.html">Abhi Join Karein</a>
-    <a class="ghost" href="#pin">Pehlay Pin Khareedein</a>
-  </div>
+  <div class="badge">ZAHAN WEALTH STORE</div>
+  <h1>Smart Work,<br><span>Smart Shopping</span></h1>
+  <p>Quality products, aik hi jagah — Zahan Wealth Store. Pasand karein, order karein, aur apni earning bhi badhayein.</p>
+  <a class="cta" href="#products">Shop Products →</a>
 </div>
 
-<section id="plan">
-  <h2>💰 Income Plan</h2>
-  <div class="cards">
-    <div class="card"><h3>Direct Income</h3><div class="big">Rs 200</div><p>Har joining par jo aap khud karwayein — koi had (cap) nahi, jitne log utni kamai</p></div>
-    <div class="card"><h3>Pair Income</h3><div class="big">Rs 150</div><p>Har pair (1 Left + 1 Right) par — roz max 10 pairs = Rs 1,500 roz</p></div>
-    <div class="card"><h3>Rewards</h3><div class="big">Rs 15 Lakh</div><p>Pairs ke targets par bare rewards — 10 pairs se Rs 500 shuru</p></div>
-    <div class="card"><h3>Withdraw</h3><div class="big">Rs 500+</div><p>Wallet mein Rs 500 hon to apne Easypaisa / Bank account par withdraw</p></div>
-  </div>
-</section>
+<div class="feats">
+  <div class="feat"><div class="ic">🚚</div><div><h3>Fast Delivery</h3><p>Jaldi aur mehfooz delivery</p></div></div>
+  <div class="feat"><div class="ic">🔒</div><div><h3>Secure Payments</h3><p>Easypaisa / Bank se mehfooz payment</p></div></div>
+  <div class="feat"><div class="ic">💬</div><div><h3>24/7 Support</h3><p>WhatsApp par rabta karein</p></div></div>
+</div>
 
-<section>
-  <h2>🏆 Rewards — Pairs ke Targets</h2>
-  <div class="ladder" id="ladder"></div>
-</section>
-
-<section>
-  <h2>📋 Plan ke Rules</h2>
-  <div class="rules">
-    ✅ Direct income par <b>koi cap nahi</b> — jitni marzi joinings, har ek par Rs 200<br>
-    ✅ Pair income roz max <b>10 pairs (Rs 1,500)</b> — extra volume <b>carry forward</b> hota hai, zaya nahi hota<br>
-    ✅ Rewards sirf <b>target pura</b> karne par milte hain — wallet mein auto add ho jate hain<br>
-    ✅ Withdraw kam az kam <b>Rs 500</b> — joining ke waqt diye gaye Easypaisa / Bank account par
-  </div>
-</section>
-
-<section>
-  <h2>🚀 Kaise Shuru Karein</h2>
-  <div class="steps">
-    <div class="step"><div class="n">1</div><h3>Pin Khareedein</h3><p>Neeche diye gaye Easypaisa / Bank account par Rs 750 bhejein aur phir neeche wale form mein payment slip ke saath darkhwast bhejein.</p></div>
-    <div class="step"><div class="n">2</div><h3>Pin Mile Ga</h3><p>Payment ki tasdeeq ke baad aap ko ek E-Pin mile ga — yehi aap ki joining ki chaabi hai.</p></div>
-    <div class="step"><div class="n">3</div><h3>Signup Karein</h3><p>Pin aur apne sponsor ke username ke saath account banayein — Left / Right / Auto placement chunein.</p></div>
-    <div class="step"><div class="n">4</div><h3>Kamai Shuru</h3><p>Apne dashboard se team, pairs aur wallet dekhein — Rs 500 hon to withdraw mang lein.</p></div>
-  </div>
+<section id="products">
+  <h2>🛍️ Products</h2>
+  <div class="products" id="prodGrid"></div>
+  <div class="empty" id="prodEmpty">Products jald aa rahe hain — tayyar ho jayein!</div>
 </section>
 
 <section id="pin">
@@ -136,26 +110,25 @@
   </div>
 </section>
 
-<section id="products">
-  <h2>🛍️ Products</h2>
-  <div class="products" id="prodGrid"></div>
-  <div class="empty" id="prodEmpty">Products jald aa rahe hain — tayyar ho jayein!</div>
-</section>
-
 <footer>
   <b id="footName">Zahan Wealth</b><br>
   WhatsApp: <b>03472462342</b>
 </footer>
 
 <script>
-const SB_URL = 'https://ihvljayrubdrmimqhons.supabase.co';   // TODO: fill after Supabase project creation
-const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlodmxqYXlydWJkcm1pbXFob25zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjg0MTUsImV4cCI6MjExMTYwNDQxNX0.qzlRtK8qrX74GKqgEpKJVxa8y3rGP3j5d0xuGF1etG0';                      // TODO: fill after Supabase project creation
+const SB_URL = 'https://ihvljayrubdrmimqhons.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlodmxqYXlydWJkcm1pbXFob25zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjg0MTUsImV4cCI6MjExMTYwNDQxNX0.qzlRtK8qrX74GKqgEpKJVxa8y3rGP3j5d0xuGF1etG0';
 const WA = '923472462342';
 
-const LADDER = [[10,500],[25,1000],[50,2000],[100,3000],[250,5000],[500,25000],[1000,40000],[2500,125000],[5000,250000],[10000,500000],[20000,800000],[35000,1000000],[50000,1500000]];
 const fmt = n => n.toLocaleString('en-IN');
-document.getElementById('ladder').innerHTML =
-  LADDER.map(([p,a]) => `<div><span>${fmt(p)} pairs</span><b>Rs ${fmt(a)}</b></div>`).join('');
+
+document.getElementById('menuBtn').addEventListener('click', function(e){
+  e.stopPropagation();
+  document.getElementById('menuDrop').classList.toggle('open');
+});
+document.addEventListener('click', function(){
+  document.getElementById('menuDrop').classList.remove('open');
+});
 
 async function rest(path){
   const r = await fetch(SB_URL + '/rest/v1/' + path, { headers:{ apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY } });
@@ -165,7 +138,7 @@ async function rest(path){
   try {
     const settings = await rest('b_settings?select=key,value');
     const S = {}; settings.forEach(s => S[s.key] = s.value);
-    if (S.site_name){ document.getElementById('siteName').textContent = S.site_name; document.getElementById('footName').textContent = S.site_name; document.title = S.site_name; }
+    if (S.site_name){ document.getElementById('siteName').textContent = S.site_name.toUpperCase(); document.getElementById('footName').textContent = S.site_name; document.title = S.site_name + ' Store — Premium E-Commerce'; }
     let pay = '';
     if (S.pay_easypaisa_number) pay += `📱 <b>Easypaisa:</b> ${S.pay_easypaisa_number} — ${S.pay_easypaisa_title || ''}<br>`;
     if (S.pay_bank_number) pay += `🏦 <b>Bank:</b> ${S.pay_bank_name || ''} — ${S.pay_bank_title || ''} — ${S.pay_bank_number}<br>`;
