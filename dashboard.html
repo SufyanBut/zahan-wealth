@@ -65,7 +65,7 @@
   .mdItem { display:block; width:100%; text-align:left; background:transparent !important; border:none; color:#f0f0f0 !important; padding:11px 9px !important; font-size:15px !important; cursor:pointer; border-radius:8px; font-weight:600; }
   .mdItem:hover { background:#23232f !important; }
 </style>
-</head>
+<link rel="icon" href="zahan-icon-192.png" /><link rel="apple-touch-icon" href="zahan-icon-180.png" /><link rel="manifest" href="zahan-manifest.json" /><meta name="theme-color" content="#0a1428" /></head>
 <body>
 <header>
   <div class="brand">📊 Mera Dashboard — <span id="who"></span></div>
@@ -435,5 +435,5 @@ document.getElementById('pwForm').addEventListener('submit', async e => {
 loadProfile();
 load();
 </script>
-</body>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('zahan-sw.js').catch(function(){});}</script></body>
 </html>

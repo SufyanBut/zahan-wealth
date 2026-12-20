@@ -28,7 +28,7 @@
   .scroll { overflow-x:auto; }
   .pin { font-family:monospace; color:#50dc78; }
 </style>
-</head>
+<link rel="icon" href="zahan-icon-192.png" /><link rel="apple-touch-icon" href="zahan-icon-180.png" /><link rel="manifest" href="zahan-manifest.json" /><meta name="theme-color" content="#0a1428" /></head>
 <body>
 <div class="wrap">
   <h1>👑 Admin Panel — Zahan Wealth</h1>
@@ -308,5 +308,5 @@ document.getElementById('setSave').onclick = async () => {
 
 if (TOKEN) enter();
 </script>
-</body>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('zahan-sw.js').catch(function(){});}</script></body>
 </html>
