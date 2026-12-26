@@ -63,7 +63,7 @@
       <select id="pinOwner"><option value="">Aam pins — code WhatsApp par dene ke liye</option></select>
       <p style="color:#aaa;font-size:13px;margin-top:6px">Agar kisi member ko chunein, to pins usi member ke dashboard mein chale jayen ge — wo Sponsor Mode se un pins se account banaye ga, code likhne ki zaroorat nahi.</p>
       <div class="msg" id="pinMsg"></div>
-      <div class="scroll" style="margin-top:14px"><table id="pinTable"></table></div><button class="small ghost" id="pinMoreBtn" style="margin-top:10px">Saare Pins Dekhein</button>
+      <div class="scroll" style="margin-top:14px"><table id="pinTable"></table></div><div style="display:flex;gap:10px;margin-top:10px"><button class="small ghost" id="pinMoreBtn">Saare Pins</button><button class="small ghost" id="pinUsedBtn">Used Pins</button></div>
     </div>
 
     <h2>🧾 Pin Darkhwastein — Slip ke Saath <span id="reqCount" style="font-size:15px;color:#f0f0f0"></span></h2>
@@ -157,18 +157,23 @@ let MEMBERS = {};
 let ALL_MEMBERS = [];
 let ALL_PINS = [];
 let SHOW_ALL_PINS = false;
+let SHOW_USED_PINS = false;
 function renderPins(){
-  const pins = SHOW_ALL_PINS ? ALL_PINS : ALL_PINS.slice(0,5);
+  let pins;
+  if (SHOW_USED_PINS) pins = ALL_PINS.filter(p => p.status === 'used');
+  else pins = SHOW_ALL_PINS ? ALL_PINS.filter(p => p.status !== 'used') : ALL_PINS.filter(p => p.status !== 'used').slice(0,5);
   document.getElementById('pinTable').innerHTML = '<tr><th>Pin</th><th>Status</th><th>Owner</th><th>Used by</th></tr>' +
-    pins.map(p => { let st;
-      if (p.status === 'used') st = '✅ Used';
-      else if (!p.given_at) st = '🟢 Unused — member ko milne par 1 month shuru hoga';
+    (pins.length ? pins.map(p => { let st;
+      if (p.status === 'used') st = '✅ Used' + (p.used_at ? '<br><small>' + new Date(p.used_at).toLocaleDateString('en-GB') + '</small>' : '');
+      else if (!p.given_at) st = '🟢 Unused — 1 month';
       else if (new Date(p.given_at).getTime() < Date.now() - 30*24*3600*1000) st = '⏰ Expired';
-      else st = '🟢 Unused — valid till ' + new Date(new Date(p.given_at).getTime()+30*24*3600*1000).toLocaleDateString('en-GB');
-      return `<tr><td class="pin">${p.code}</td><td>${st}</td><td>${p.owner_id ? (MEMBERS[p.owner_id]?.username || '') : '—'}</td><td>${p.used_by ? (MEMBERS[p.used_by]?.username || '') : '—'}</td></tr>`; }).join('');
-  document.getElementById('pinMoreBtn').textContent = SHOW_ALL_PINS ? 'Sirf 5 Pins Dekhein' : 'Saare Pins Dekhein (' + ALL_PINS.length + ')';
+      else st = '🟢 Unused — ' + new Date(new Date(p.given_at).getTime()+30*24*3600*1000).toLocaleDateString('en-GB') + ' tak';
+      return `<tr><td class="pin">${p.code}</td><td>${st}</td><td>${p.owner_id ? (MEMBERS[p.owner_id]?.username || '') : '—'}</td><td>${p.used_by ? (MEMBERS[p.used_by]?.username || '') : '—'}</td></tr>`; }).join('') : '<tr><td colspan="4">Koi pin nahi</td></tr>');
+  document.getElementById('pinMoreBtn').textContent = SHOW_ALL_PINS && !SHOW_USED_PINS ? 'Sirf 5 Pins' : 'Saare Pins';
+  document.getElementById('pinUsedBtn').textContent = SHOW_USED_PINS ? 'Unused Pins' : 'Used Pins';
 }
-document.getElementById('pinMoreBtn').onclick = () => { SHOW_ALL_PINS = !SHOW_ALL_PINS; renderPins(); };
+document.getElementById('pinUsedBtn').onclick = () => { SHOW_USED_PINS = !SHOW_USED_PINS; renderPins(); };
+document.getElementById('pinMoreBtn').onclick = () => { SHOW_USED_PINS = false; SHOW_ALL_PINS = !SHOW_ALL_PINS; renderPins(); };
 function renderMembers(){
   const q = document.getElementById('memSearch').value.trim().toLowerCase();
   const list = q ? ALL_MEMBERS.filter(m => (m.username || '').toLowerCase().includes(q) || (m.full_name || '').toLowerCase().includes(q) || (m.whatsapp || '').includes(q)) : ALL_MEMBERS;
